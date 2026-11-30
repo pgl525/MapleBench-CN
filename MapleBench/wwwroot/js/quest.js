@@ -16,6 +16,30 @@ import { icon } from './icons.js';
 
 const PAGE_SIZE = 60;
 
+// 20261130pan修改：职业名称不在 String.wz 里（StringPoolService 只索引
+// 物品/技能/怪物/NPC/地图），直接用服务端 GameConstants.getJobNameById 的
+// 同一张表，让任务条件/奖励里的职业 ID 也能显示只读中文名。
+const JOB_NAMES = {
+  0: '新手', 100: '战士', 110: '剑客', 111: '勇士', 112: '英雄',
+  120: '准骑士', 121: '骑士', 122: '圣骑士', 130: '枪战士', 131: '龙骑士', 132: '黑骑士',
+  200: '魔法师', 210: '法师(火,毒)', 211: '巫师(火,毒)', 212: '魔导师(火,毒)',
+  220: '法师(冰,雷)', 221: '巫师(冰,雷)', 222: '魔导师(冰,雷)',
+  230: '牧师', 231: '祭司', 232: '主教',
+  300: '弓箭手', 310: '猎人', 311: '射手', 312: '神射手',
+  320: '弩弓手', 321: '游侠', 322: '箭神',
+  400: '飞侠', 410: '刺客', 411: '无影人', 412: '隐士',
+  420: '侠客', 421: '独行客', 422: '侠盗',
+  500: '海盜', 510: '拳手', 511: '斗士', 512: '冲锋队长',
+  520: '火枪手', 521: '大副', 522: '船长',
+  800: '运营员', 900: '管理员', 1000: '初心者',
+  1100: '魂骑士(一转)', 1110: '魂骑士(二转)', 1111: '魂骑士(三转)', 1112: '魂骑士(四转)',
+  1200: '炎术士(一转)', 1210: '炎术士(二转)', 1211: '炎术士(三转)', 1212: '炎术士(四转)',
+  1300: '风灵使者(一转)', 1310: '风灵使者(二转)', 1311: '风灵使者(三转)', 1312: '风灵使者(四转)',
+  1400: '夜行者(一转)', 1410: '夜行者(二转)', 1411: '夜行者(三转)', 1412: '夜行者(四转)',
+  1500: '奇袭者(一转)', 1510: '奇袭者(二转)', 1511: '奇袭者(三转)', 1512: '奇袭者(四转)',
+  2000: '战童', 2100: '战神(一转)', 2110: '战神(二转)', 2111: '战神(三转)', 2112: '战神(四转)',
+};
+
 const AREAS = [
   ['Unknown', '未知'], ['Maple_Island', '冒险岛'], ['Henesys', '射手村'], ['Ellinia', '魔法密林'],
   ['Perion', '勇士部落'], ['Kerning_City', '废弃都市'], ['Nautilus', '诺特勒斯'], ['Sleepywood', '沉睡森林'],
@@ -98,6 +122,15 @@ const POTENTIALS = [
   ['NebulitesA', '星岩A'], ['NebulitesB', '星岩B'], ['NebulitesC', '星岩C'], ['NebulitesD', '星岩D'],
 ];
 
+// 20261130pan修改：技能等级判定的英文枚举翻译成中文显示；value 仍是 WZ 原值，不能改。
+const LEVEL_CONDITIONS = [
+  ['None', '不比较'], ['OrGreater', '大于等于(≥)'], ['Equal', '等于(=)'],
+];
+// 20261130pan修改：对话类型的英文枚举翻译成中文显示；value 仍是 WZ 原值。
+const CONVERSATION_TYPES = [
+  ['NextPrev', '翻页对话'], ['YesNo', '是/否选择'], ['Ask', '提问输入'],
+];
+
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const DAY_LABELS = { Monday: '周一', Tuesday: '周二', Wednesday: '周三', Thursday: '周四', Friday: '周五', Saturday: '周六', Sunday: '周日' };
 
@@ -151,6 +184,12 @@ export class QuestSection {
     this.chainSelectedId = null;
     this.resultHost = null;
     this.searchInput = null;
+    // 20261130pan修改：任务编辑器里的 ID → 名称只读标签。
+    // String.wz 未打开时 stringNamesAvailable=false，标签一律留空；缓存按 kind:id 存，
+    // 避免每次重绘都发请求。
+    this.stringNamesAvailable = false;
+    this.idNames = new Map();
+    this.scheduleNames = debounce(() => this.loadNames(), 300);
   }
 
   async guard(key, run) {
@@ -426,6 +465,125 @@ export class QuestSection {
         el('div', { text: this.selectedPath ? '正在加载…' : '选择左侧任务以编辑' })));
     }
     this.resultHost.append(detail);
+    // 20261130pan修改：重绘后用已缓存的名称回填只读标签（不发请求）。
+    this.applyNames();
+  }
+
+  /**
+   * 20261130pan修改：任务详情加载/ID 变化后，按 kind 批量拉取 String.wz 名称。
+   * 只读取、不写回；任何失败都静默，绝不阻塞任务编辑。
+   */
+  async loadNames() {
+    if (!this.detail) return;
+    try {
+      const caps = await api.dbCapabilities();
+      this.stringNamesAvailable = !!caps.available;
+    } catch {
+      this.stringNamesAvailable = false;
+    }
+    if (!this.stringNamesAvailable) {
+      this.applyNames();
+      return;
+    }
+
+    const groups = new Map();
+    const add = (kind, raw) => {
+      const id = Number(raw) || 0;
+      if (id <= 0) return;
+      const key = `${kind}:${id}`;
+      if (this.idNames.has(key)) return;
+      if (!groups.has(kind)) groups.set(kind, new Set());
+      groups.get(kind).add(id);
+    };
+    const q = this.detail;
+    for (const act of [...(q.actStart || []), ...(q.actEnd || [])]) {
+      if (act.actType === 'Npc' || act.actType === 'BuffItemId') {
+        add(act.actType === 'Npc' ? 'npc' : 'item', act.amount);
+      }
+      if (act.actType === 'Skill') {
+        for (const s of act.skillsAcquire || []) add('skill', s.id);
+      }
+      for (const item of act.rewardItems || []) add('item', item.itemId);
+      if (act.actType === 'FieldEnter' || act.actType === 'Message_Map') {
+        for (const mapId of act.selectedNumbers || []) add('map', mapId);
+      }
+    }
+    for (const check of [...(q.checkStart || []), ...(q.checkEnd || [])]) {
+      if (check.checkType === 'Npc') add('npc', check.amount);
+      if (check.checkType === 'Item') {
+        for (const item of check.selectedReqItems || []) add('item', item.itemId);
+      }
+      if (check.checkType === 'Mob') {
+        for (const mob of check.mobReqs || []) add('mob', mob.id);
+      }
+      if (check.checkType === 'Skill') {
+        for (const s of check.skills || []) add('skill', s.id);
+      }
+      if (check.checkType === 'FieldEnter') {
+        for (const mapId of check.selectedNumbers || []) add('map', mapId);
+      }
+    }
+    add('item', q.viewMedalItem);
+
+    const requests = [...groups.entries()].map(async ([kind, ids]) => {
+      try {
+        const answer = await api.stringNames(kind, [...ids]);
+        if (!answer.available) return;
+        for (const [id, name] of Object.entries(answer.names || {})) {
+          this.idNames.set(`${kind}:${id}`, name);
+        }
+      } catch {
+        // Name lookup is decoration; a failed request must not disturb editing.
+      }
+    });
+    if (requests.length === 0) {
+      this.applyNames();
+      return;
+    }
+    await Promise.all(requests);
+    this.applyNames();
+  }
+
+  /**
+   * 20261130pan修改：解析只读名称。
+   * job 走内置职业表（不依赖 String.wz，始终可用）；其余走 String.wz 批量缓存。
+   */
+  lookupName(kind, rawId) {
+    const id = Number(rawId) || 0;
+    if (kind === 'job') return JOB_NAMES[id] || '';
+    if (!this.stringNamesAvailable) return '';
+    return this.idNames.get(`${kind}:${id}`) || '';
+  }
+
+  /** Fill every visible read-only name tag from the local cache. */
+  applyNames() {
+    if (!this.resultHost) return;
+    for (const tag of this.resultHost.querySelectorAll('.qst-id-name')) {
+      tag.textContent = this.lookupName(tag.dataset.nameKind, tag.dataset.nameId);
+    }
+  }
+
+  /** 20261130pan修改：只读名称标签，紧跟在 ID 输入框后面。 */
+  nameTag(kind, rawId) {
+    return el('span', {
+      class: 'qst-id-name', 'data-name-kind': kind, 'data-name-id': String(Number(rawId) || 0),
+      'data-tip': kind === 'job' ? '职业名称（内置映射，只读）' : '名称来自 String.wz（只读）',
+    }, this.lookupName(kind, rawId));
+  }
+
+  /**
+   * 20261130pan修改：把 ID 输入框和只读名称标签包成一行。
+   * 输入框值变化时只更新旁边的标签并防抖重查，不重绘整个编辑器（避免丢失输入焦点）。
+   */
+  withName(input, kind, rawId) {
+    const tag = this.nameTag(kind, rawId);
+    input.addEventListener('input', () => {
+      const id = Number(input.value) || 0;
+      tag.dataset.nameId = String(id);
+      tag.textContent = this.lookupName(kind, id);
+      this.scheduleNames();
+    });
+    return el('span', { class: 'qst-id-wrap' }, input, tag);
   }
 
   async selectQuest(quest) {
@@ -448,6 +606,8 @@ export class QuestSection {
       this.detailLoading = false;
       this.renderResults();
     }
+    // 20261130pan修改：详情加载后异步拉取 ID 对应名称，失败不影响详情编辑
+    this.loadNames();
     // 20261119pan修改 详情加载后异步拉取依赖链，失败不影响详情编辑
     try {
       this.chain = await api.questChain(quest.path);
@@ -599,7 +759,8 @@ export class QuestSection {
       field('需求摘要', text('demandSummary'), '任务窗口「需求」栏的补充说明'),
       field('奖励摘要', text('rewardSummary'), '任务窗口「奖励」栏的补充说明'),
       field('显示图层标签', text('showLayerTag'), '任务追踪/图层上显示的标签文字'),
-      field('勋章物品 ID', text('viewMedalItem', '仅当为勋章任务时'), '勋章任务要显示的物品 ID；0 表示无'),
+      // 20261130pan修改：勋章物品 ID 旁显示只读物品名
+      field('勋章物品 ID', this.withName(text('viewMedalItem', '仅当为勋章任务时'), 'item', quest.viewMedalItem), '勋章任务要显示的物品 ID；0 表示无'),
       field('勋章类别', (() => {
         const select = el('select', { 'data-tip': '勋章分类；选「无」表示普通任务（非勋章任务）' },
           MEDALS.map(([value, label]) => el('option', { value, text: label, selected: quest.medalCategory === value })));
@@ -644,8 +805,10 @@ export class QuestSection {
         placeholder: 'NPC 对话文本(支持 #b/#k/#L0#/#l 等代码)' });
       textarea.addEventListener('input', () => { say.npcConversation = textarea.value; });
 
-      const convType = el('select', { class: 'qst-select' },
-        ['NextPrev', 'YesNo', 'Ask'].map((t) => el('option', { value: t, text: t, selected: say.conversationType === t })));
+      const convType = el('select', { class: 'qst-select', 'data-tip': '对话类型：翻页 / 是与否选择 / 提问输入' },
+        CONVERSATION_TYPES.map(([value, label]) => el('option', {
+          value, text: label, selected: say.conversationType === value,
+        })));
       convType.addEventListener('change', () => { say.conversationType = convType.value; });
 
       const yesBox = this.buildResponseList(say.yesResponses, '是(Yes)');
@@ -767,7 +930,11 @@ export class QuestSection {
     };
 
     if (AMOUNT_ACT.has(act.actType)) {
-      fields.append(this.labeled('数值', num('amount', '数值')));
+      // 20261130pan修改：奖励里的 NPC/增益物品 ID 旁显示只读名称
+      const nameKind = act.actType === 'Npc' ? 'npc' : act.actType === 'BuffItemId' ? 'item' : null;
+      const amountInput = num('amount', '数值');
+      fields.append(this.labeled('数值',
+        nameKind ? this.withName(amountInput, nameKind, act.amount) : amountInput));
     }
     if (act.actType === 'Start' || act.actType === 'End') {
       const input = el('input', { type: 'text', value: act.date || '', placeholder: 'yyyyMMddHH 或 yyyyMMddHHmm' });
@@ -783,10 +950,10 @@ export class QuestSection {
       const input = el('input', { type: 'text', value: act.text || '' });
       input.addEventListener('input', () => { act.text = input.value; });
       fields.append(this.labeled('消息文本', input));
-      fields.append(this.buildNumberList(act.selectedNumbers, '地图 ID'));
+      fields.append(this.buildNumberList(act.selectedNumbers, '地图 ID', 'map'));
     }
     if (act.actType === 'FieldEnter') {
-      fields.append(this.buildNumberList(act.selectedNumbers, '地图 ID'));
+      fields.append(this.buildNumberList(act.selectedNumbers, '地图 ID', 'map'));
     }
     if (act.actType === 'Item') {
       fields.append(this.buildRewardItems(act));
@@ -795,7 +962,7 @@ export class QuestSection {
       fields.append(this.buildQuestRefs(act.questReqs, '前置任务'));
     }
     if (act.actType === 'Job') {
-      fields.append(this.buildNumberList(act.jobsReqs, '职业 ID'));
+      fields.append(this.buildNumberList(act.jobsReqs, '职业 ID', 'job'));
     }
     if (act.actType === 'Sp') {
       fields.append(this.buildSpList(act));
@@ -814,7 +981,8 @@ export class QuestSection {
     const box = el('div', { class: 'qst-sub-block' },
       el('div', { class: 'qst-sub-title', text: '奖励物品' }));
     // 20261116pan修改：加列标签 + 每列悬浮说明，让每格数值的含义一目了然。
-    box.append(el('div', { class: 'qst-reward-head' },
+    // 20261130pan修改：标题与输入框共用同一套 grid 列宽（5 列一一对应）
+    box.append(el('div', { class: 'qst-reward-head qst-grid4' },
       el('span', { 'data-tip': '物品的 ID 编号，例如 4000031 = 诅咒娃娃', text: '物品ID' }),
       el('span', { 'data-tip': '正数=获得该物品；负数=扣除该物品', text: '数量' }),
       el('span', { 'data-tip': '物品有效期限(分钟)。0=永久', text: '期限(分)' }),
@@ -835,8 +1003,8 @@ export class QuestSection {
         POTENTIALS.map(([value, label]) => el('option', { value, text: label, selected: item.potentialGrade === value })));
       potSelect.addEventListener('change', () => { item.potentialGrade = potSelect.value; });
 
-      box.append(el('div', { class: 'qst-reward-row' },
-        idInput, countInput, periodInput, potSelect,
+      box.append(el('div', { class: 'qst-reward-row qst-grid4' },
+        this.withName(idInput, 'item', item.itemId), countInput, periodInput, potSelect,
         el('button', {
           class: 'btn btn-icon', 'data-tip': '删除物品',
           onclick: () => { act.rewardItems.splice(i, 1); this.renderResults(); },
@@ -909,22 +1077,30 @@ export class QuestSection {
   buildActSkillList(act) {
     const box = el('div', { class: 'qst-sub-block' },
       el('div', { class: 'qst-sub-title', text: '技能奖励' }));
+    // 20261130pan修改：技能奖励补列标题，与下方输入框共用同一套 grid 列宽。
+    box.append(el('div', { class: 'qst-reward-head qst-grid-act-skill' },
+      el('span', { 'data-tip': '技能 ID · 名称来自 String.wz（只读）', text: '技能ID' }),
+      el('span', { 'data-tip': '授予的技能等级', text: '等级' }),
+      el('span', { 'data-tip': '技能精通等级（上限）', text: '精通' }),
+      el('span', { 'data-tip': '填 -1 表示移除该技能；0 表示授予', text: '获取' }),
+      el('span', { 'data-tip': '限定职业 ID，多个用英文逗号分隔', text: '职业ID' }),
+      el('span', { class: 'qst-reward-head-sp' })));
     for (let i = 0; i < act.skillsAcquire.length; i++) {
       const skill = act.skillsAcquire[i];
       const idInput = el('input', { type: 'number', value: skill.id, 'aria-label': '技能 ID' });
       idInput.addEventListener('input', () => { skill.id = Number(idInput.value) || 0; });
-      const levelInput = el('input', { type: 'number', value: skill.skillLevel, 'aria-label': '技能等级' });
+      const levelInput = el('input', { type: 'number', value: skill.skillLevel, 'aria-label': '技能等级', 'data-tip': '授予的技能等级' });
       levelInput.addEventListener('input', () => { skill.skillLevel = Number(levelInput.value) || 0; });
-      const masterInput = el('input', { type: 'number', value: skill.masterLevel, 'aria-label': '精通等级' });
+      const masterInput = el('input', { type: 'number', value: skill.masterLevel, 'aria-label': '精通等级', 'data-tip': '技能精通等级（上限）' });
       masterInput.addEventListener('input', () => { skill.masterLevel = Number(masterInput.value) || 0; });
-      const acquireInput = el('input', { type: 'number', value: skill.acquire, 'aria-label': 'acquire(-1 移除)' });
+      const acquireInput = el('input', { type: 'number', value: skill.acquire, 'aria-label': 'acquire(-1 移除)', 'data-tip': '填 -1 表示移除该技能；0 表示授予' });
       acquireInput.addEventListener('input', () => { skill.acquire = Number(acquireInput.value) || 0; });
-      const jobsInput = el('input', { type: 'text', value: skill.jobIds.join(','), placeholder: '职业 ID,逗号分隔' });
+      const jobsInput = el('input', { type: 'text', value: skill.jobIds.join(','), placeholder: '职业 ID,逗号分隔', 'data-tip': '限定职业 ID，多个用英文逗号分隔，留空=不限职业' });
       jobsInput.addEventListener('input', () => {
         skill.jobIds = jobsInput.value.split(',').map((s) => s.trim()).filter(Boolean).map(Number);
       });
-      box.append(el('div', { class: 'qst-skill-row' },
-        idInput, levelInput, masterInput, acquireInput, jobsInput,
+      box.append(el('div', { class: 'qst-skill-row qst-grid-act-skill' },
+        this.withName(idInput, 'skill', skill.id), levelInput, masterInput, acquireInput, jobsInput,
         el('button', {
           class: 'btn btn-icon', 'data-tip': '删除',
           onclick: () => { act.skillsAcquire.splice(i, 1); this.renderResults(); },
@@ -997,7 +1173,10 @@ export class QuestSection {
         WillMin: '最低意志力', CraftMin: '最低手艺', SenseMin: '最低感性',
         TamingMobLevelMin: '驯服怪物最低等级',
       }[check.checkType] || '判定所需的数值门槛，具体含义取决于上方条件类型';
-      fields.append(this.labeled('数值', input, amountTip));
+      // 20261130pan修改：NPC 条件里的 NPC ID 旁显示只读名称
+      fields.append(this.labeled('数值',
+        check.checkType === 'Npc' ? this.withName(input, 'npc', check.amount) : input,
+        amountTip));
     }
     if (BOOL_CHECK.has(check.checkType)) {
       const input = el('input', { type: 'checkbox', checked: !!check.boolean,
@@ -1016,10 +1195,10 @@ export class QuestSection {
       fields.append(this.labeled('脚本', input, '条件脚本名，由服务端脚本判定'));
     }
     if (NUMBER_LIST_CHECK.has(check.checkType)) {
-      fields.append(this.buildNumberList(check.selectedNumbers, '数值'));
+      fields.append(this.buildNumberList(check.selectedNumbers, '数值', 'map'));
     }
     if (check.checkType === 'Job') {
-      fields.append(this.buildNumberList(check.jobs, '职业 ID'));
+      fields.append(this.buildNumberList(check.jobs, '职业 ID', 'job'));
     }
     if (check.checkType === 'Item') {
       fields.append(this.buildCheckItems(check));
@@ -1046,16 +1225,22 @@ export class QuestSection {
     return fields;
   }
 
-  buildNumberList(numbers, label) {
+  buildNumberList(numbers, label, nameKind) {
     // 20261116pan修改：标题与输入框补悬浮含义
-    const numTip = label === '职业 ID' ? '职业 ID · 限定哪些职业满足该条件' : '数值列表中的一项';
+    const numTip = label === '职业 ID' ? '职业 ID · 限定哪些职业满足该条件'
+      : nameKind === 'map' ? '地图 ID · 名称来自 String.wz' : '数值列表中的一项';
     const box = el('div', { class: 'qst-sub-block' },
       el('div', { class: 'qst-sub-title', text: label, 'data-tip': numTip }));
     for (let i = 0; i < numbers.length; i++) {
-      const input = el('input', { type: 'number', value: numbers[i], 'data-tip': numTip });
+      // 20261130pan修改：职业 ID 最长 6 位，单独收窄（地图/数值仍用默认宽度）
+      const input = el('input', {
+        type: 'number', value: numbers[i], 'data-tip': numTip,
+        class: nameKind === 'job' ? 'qst-job-id' : '',
+      });
       input.addEventListener('input', () => { numbers[i] = Number(input.value) || 0; });
       box.append(el('div', { class: 'qst-reward-row' },
-        input,
+        // 20261130pan修改：地图/职业 ID 旁显示只读名称
+        nameKind === 'map' || nameKind === 'job' ? this.withName(input, nameKind, numbers[i]) : input,
         el('button', {
           class: 'btn btn-icon', 'data-tip': '删除',
           onclick: () => { numbers.splice(i, 1); this.renderResults(); },
@@ -1071,7 +1256,7 @@ export class QuestSection {
     const box = el('div', { class: 'qst-sub-block' },
       el('div', { class: 'qst-sub-title', text: '需求物品', 'data-tip': '玩家必须拥有这些物品才能满足该条件' }));
     // 20261116pan修改：补列标题
-    box.append(el('div', { class: 'qst-reward-head' },
+    box.append(el('div', { class: 'qst-reward-head qst-grid2' },
       el('span', { 'data-tip': '物品 ID · 可在物品页查到编号', text: '物品ID' }),
       el('span', { 'data-tip': '需要拥有的数量', text: '数量' }),
       el('span', { class: 'qst-reward-head-sp' })));
@@ -1081,8 +1266,8 @@ export class QuestSection {
       idInput.addEventListener('input', () => { item.itemId = Number(idInput.value) || 0; });
       const countInput = el('input', { type: 'number', value: item.quantity, 'aria-label': '数量', 'data-tip': '需要拥有的数量' });
       countInput.addEventListener('input', () => { item.quantity = Number(countInput.value) || 0; });
-      box.append(el('div', { class: 'qst-reward-row' },
-        idInput, countInput,
+      box.append(el('div', { class: 'qst-reward-row qst-grid2' },
+        this.withName(idInput, 'item', item.itemId), countInput,
         el('button', {
           class: 'btn btn-icon', 'data-tip': '删除',
           onclick: () => { check.selectedReqItems.splice(i, 1); this.renderResults(); },
@@ -1098,7 +1283,7 @@ export class QuestSection {
     const box = el('div', { class: 'qst-sub-block' },
       el('div', { class: 'qst-sub-title', text: '需求怪物', 'data-tip': '玩家必须击杀指定数量的这些怪物' }));
     // 20261116pan修改：补列标题
-    box.append(el('div', { class: 'qst-reward-head' },
+    box.append(el('div', { class: 'qst-reward-head qst-grid2' },
       el('span', { 'data-tip': '怪物 ID · 可在怪物页查到编号', text: '怪物ID' }),
       el('span', { 'data-tip': '需要击杀的数量', text: '数量' }),
       el('span', { class: 'qst-reward-head-sp' })));
@@ -1108,8 +1293,8 @@ export class QuestSection {
       idInput.addEventListener('input', () => { mob.id = Number(idInput.value) || 0; });
       const countInput = el('input', { type: 'number', value: mob.count, 'aria-label': '数量', 'data-tip': '需要击杀的数量' });
       countInput.addEventListener('input', () => { mob.count = Number(countInput.value) || 0; });
-      box.append(el('div', { class: 'qst-reward-row' },
-        idInput, countInput,
+      box.append(el('div', { class: 'qst-reward-row qst-grid2' },
+        this.withName(idInput, 'mob', mob.id), countInput,
         el('button', {
           class: 'btn btn-icon', 'data-tip': '删除',
           onclick: () => { check.mobReqs.splice(i, 1); this.renderResults(); },
@@ -1125,11 +1310,12 @@ export class QuestSection {
     const box = el('div', { class: 'qst-sub-block' },
       el('div', { class: 'qst-sub-title', text: '需求技能', 'data-tip': '要求玩家已学会指定技能' }));
     // 20261116pan修改：补列标题（技能ID / 等级 / 获取 / 判定方式）
-    box.append(el('div', { class: 'qst-reward-head' },
-      el('span', { 'data-tip': '技能 ID', text: '技能ID' }),
+    // 20261130pan修改：标题与数据行共用 grid 列模板，修复列错位与删除按钮掉行。
+    box.append(el('div', { class: 'qst-reward-head qst-grid-skill-check' },
+      el('span', { 'data-tip': '技能 ID · 名称来自 String.wz（只读）', text: '技能ID' }),
       el('span', { 'data-tip': '技能等级', text: '等级' }),
-      el('span', { 'data-tip': '是否必须已获取(true=学会该技能才算)', text: '获取' }),
-      el('span', { 'data-tip': '等级判定：None=不比较 / OrGreater=≥ / Equal=等于', text: '判定' }),
+      el('span', { 'data-tip': '勾选=玩家必须已学会该技能才算满足条件', text: '获取' }),
+      el('span', { 'data-tip': '技能等级判定方式：不比较 / 大于等于 / 等于', text: '判定' }),
       el('span', { class: 'qst-reward-head-sp' })));
     for (let i = 0; i < check.skills.length; i++) {
       const skill = check.skills[i];
@@ -1138,12 +1324,16 @@ export class QuestSection {
       const levelInput = el('input', { type: 'number', value: skill.skillLevel, 'aria-label': '技能等级', 'data-tip': '技能等级' });
       levelInput.addEventListener('input', () => { skill.skillLevel = Number(levelInput.value) || 0; });
       const acquireInput = el('input', { type: 'checkbox', checked: !!skill.acquire,
+        'data-tip': '勾选=玩家必须已学会该技能才算满足条件',
         onchange: () => { skill.acquire = acquireInput.checked; } });
-      const condSelect = el('select', { 'data-tip': '等级判定：None=不比较 / OrGreater=≥ / Equal=等于' },
-        ['None', 'OrGreater', 'Equal'].map((t) => el('option', { value: t, text: t, selected: skill.conditionType === t })));
+      const condSelect = el('select', { 'data-tip': '技能等级判定方式：不比较 / 大于等于 / 等于' },
+        LEVEL_CONDITIONS.map(([value, label]) => el('option', {
+          value, text: label, selected: skill.conditionType === value,
+        })));
       condSelect.addEventListener('change', () => { skill.conditionType = condSelect.value; });
-      box.append(el('div', { class: 'qst-skill-row' },
-        idInput, levelInput, el('label', { class: 'qst-check' }, acquireInput, el('span', { text: '获取' })), condSelect,
+      // 20261130pan修改：复选框不再重复文字“获取”（上方标题已有），用 grid 列对齐。
+      box.append(el('div', { class: 'qst-skill-row qst-grid-skill-check' },
+        this.withName(idInput, 'skill', skill.id), levelInput, acquireInput, condSelect,
         el('button', {
           class: 'btn btn-icon', 'data-tip': '删除',
           onclick: () => { check.skills.splice(i, 1); this.renderResults(); },

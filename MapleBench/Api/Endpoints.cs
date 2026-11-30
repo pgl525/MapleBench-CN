@@ -18,7 +18,8 @@ public static class Endpoints
 
         api.MapGet("/about", () => Results.Ok(new
         {
-            version = typeof(MapleBench.Program).Assembly.GetName().Version?.ToString(3) ?? "1.0.0",
+            // 20261130pan修改: 发布版本号用 v1.5 两段显示（原 ToString(3) 会显示 1.5.0）。
+            version = typeof(MapleBench.Program).Assembly.GetName().Version?.ToString(2) ?? "1.0",
             license = "GPL-3.0",
         }));
 

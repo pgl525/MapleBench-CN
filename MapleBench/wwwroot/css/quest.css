@@ -73,7 +73,8 @@
   color: var(--text-3); min-width: 52px;
 }
 .qst-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.qst-item-name { font-size: var(--fs-13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 20261130pan修改：任务名不再截断，超长自动换行完整显示 */
+.qst-item-name { font-size: var(--fs-13); overflow-wrap: anywhere; line-height: 1.35; }
 .qst-item-sub { display: flex; gap: 8px; font-size: var(--fs-11); color: var(--text-3); }
 .qst-item-area { color: var(--text-2); }
 .qst-item-dirty { color: var(--coral-ink, #e5484d); font-weight: 600; }
@@ -91,7 +92,8 @@
   display: flex; align-items: center; gap: var(--sp-2);
   padding-bottom: var(--sp-2); border-bottom: 1px solid var(--border);
 }
-.qst-detail-title { font-size: var(--fs-15); font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 20261130pan修改：详情标题不再截断 */
+.qst-detail-title { font-size: var(--fs-15); font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 
 /* ---- 20261119pan修改 任务依赖链 ---- */
 .qst-chain-bar {
@@ -122,14 +124,16 @@
 .qst-chain-arrow-back { color: #e0a458; }
 .qst-chain-node {
   display: inline-flex; align-items: center; gap: 5px; flex: none;
-  max-width: 220px; padding: 2px 8px;
+  /* 20261130pan修改：节点宽度放宽，长任务名不再截断 */
+  max-width: 320px; padding: 2px 8px;
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 999px; font-size: var(--fs-12); color: var(--text-2); cursor: pointer;
 }
 .qst-chain-node:hover { border-color: var(--border-focus); color: var(--text-1); }
 .qst-chain-node-id { font-family: var(--font-mono, monospace); font-weight: 700; opacity: 0.9; }
+/* 20261130pan修改：任务链里的任务名不再截断，长名自动换行 */
 .qst-chain-node-name {
-  max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  overflow-wrap: anywhere; line-height: 1.3; text-align: left;
 }
 .qst-chain-before .qst-chain-node-id { color: #e0873a; }
 .qst-chain-after .qst-chain-node-id { color: #4c8dff; }
@@ -268,3 +272,94 @@
 .qst-resp-item .btn { padding: 2px 5px; }
 .qst-resp-list > .btn { padding: 2px 6px; }
 .qst-stop-head { margin-top: 2px; }
+
+/* 20261130pan修改：任务编辑器里 ID 对应 String.wz 的只读名称。
+   ID 输入框缩短，名称跟在输入框后面同一行显示（只读、不截断、自动换行），
+   为空时不占位；名称过长时在自身空间内折行，不把输入框挤走。 */
+.qst-id-wrap {
+  display: inline-flex; align-items: center; gap: 6px;
+  flex: 0 1 auto; min-width: 0; max-width: 100%;
+}
+/* 20261130pan修改：ID 最长 9 位数字，92px 够用且不留白；名称垂直居中。 */
+.qst-id-wrap input[type="text"],
+.qst-id-wrap input[type="number"] {
+  flex: 0 0 92px; width: 92px; min-width: 92px;
+}
+/* 数量/期限等最长 4 位，固定 60px，把剩余宽度让给名称。
+   ":nth-child(n+2)" 只命中 ID 框之后的数量框，不影响前置任务的 ID 输入框。 */
+.qst-reward-row > input[type="number"]:nth-child(n+2) {
+  flex: 0 0 60px; width: 60px; min-width: 60px;
+}
+.qst-reward-head > span:nth-child(2),
+.qst-reward-head > span:nth-child(3) { flex: 0 0 60px; min-width: 60px; }
+/* 名称占满 ID 框右侧的剩余空间。 */
+.qst-reward-row > .qst-id-wrap { flex: 1 1 auto; }
+.qst-id-name {
+  flex: 1 1 auto; min-width: 0;
+  font-size: var(--fs-12); color: var(--text-2); cursor: help;
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.4;
+}
+.qst-id-name:empty { display: none; }
+/* 简单字段里名称占满输入框右侧剩余宽度：短名称同一行，长名称也只折一两行。 */
+.qst-check-tab .qst-card-fields > .qst-field:has(> .qst-id-wrap),
+.qst-act .qst-card-fields > .qst-field:has(> .qst-id-wrap) { flex: 1 1 auto; }
+.qst-check-tab .qst-card-fields > .qst-field > .qst-id-wrap,
+.qst-act .qst-card-fields > .qst-field > .qst-id-wrap { flex: 1 1 auto; }
+/* 超长名称折行时容器本身允许换行，避免整行溢出。 */
+.qst-reward-row { flex-wrap: wrap; }
+.qst-check-tab .qst-card-fields > .qst-field,
+.qst-act .qst-card-fields > .qst-field { flex-wrap: wrap; }
+
+/* 20261130pan修改：带列标题的列表（奖励物品 / 需求物品 / 需求怪物）。
+   标题与输入框共用同一套 grid 列宽，杜绝“标题在中间、输入框在右边”的错位。
+   第一列 = ID 框(92) + 间隔(6) + 名称(120) = 218px：名称不再占满剩余，
+   短名称不空占、长名称在 120px 内折行不截断。 */
+.qst-grid4 {
+  display: grid; align-items: center; gap: 4px;
+  /* 20261130pan修改：潜力列原来用 1fr 吃掉整行剩余宽度，框被拉得过长；固定 104px。 */
+  grid-template-columns: 218px 60px 60px 104px 28px;
+}
+.qst-grid2 {
+  display: grid; align-items: center; gap: 4px;
+  grid-template-columns: 218px 60px 28px;
+}
+/* grid 下第一列就是 qst-id-wrap：占满 218px，名称在其中最多 120px。 */
+.qst-grid4 > .qst-id-wrap, .qst-grid2 > .qst-id-wrap {
+  flex: none; width: 100%; min-width: 0; max-width: none;
+}
+.qst-grid4 > .qst-id-wrap .qst-id-name,
+.qst-grid2 > .qst-id-wrap .qst-id-name { flex: 1 1 auto; max-width: 120px; }
+/* 覆盖通用规则的 min-width，避免撑破 grid 列。 */
+.qst-grid4 > span, .qst-grid2 > span { min-width: 0; width: auto; }
+.qst-grid4 > .qst-reward-head-sp, .qst-grid2 > .qst-reward-head-sp { min-width: 0; width: 28px; }
+/* 职业 ID 最长 6 位：输入框收窄到 76px（列表无标题，沿用 flex 行）。
+   选择器需带上 .qst-id-wrap 才能压过上面的通用 92px 规则。 */
+.qst-id-wrap input.qst-job-id {
+  flex: 0 0 76px; width: 76px; min-width: 76px;
+}
+.qst-reward-row:has(.qst-job-id) > .qst-id-wrap { max-width: 220px; }
+
+/* 20261130pan修改：技能奖励 / 技能需求的列标题与数值框共用 grid 列模板，
+   标题与输入框一一对应；数值框固定 60px（原来 flex:1 被拉得过长）。 */
+.qst-grid-act-skill {
+  display: grid; align-items: center; gap: 4px;
+  grid-template-columns: 218px 60px 60px 60px minmax(120px, 1fr) 28px;
+}
+.qst-grid-skill-check {
+  display: grid; align-items: center; gap: 4px;
+  grid-template-columns: 218px 60px 60px 96px 28px;
+}
+/* 第一列与奖励物品一致：ID 框 92px + 名称最多 120px。 */
+.qst-grid-act-skill > .qst-id-wrap,
+.qst-grid-skill-check > .qst-id-wrap { flex: none; width: 100%; min-width: 0; max-width: none; }
+.qst-grid-act-skill > .qst-id-wrap .qst-id-name,
+.qst-grid-skill-check > .qst-id-wrap .qst-id-name { flex: 1 1 auto; max-width: 120px; }
+/* 只收窄 grid 的直接子输入框（不碰 ID 框内的输入框）。 */
+.qst-grid-act-skill > input:not([type="checkbox"]),
+.qst-grid-skill-check > input:not([type="checkbox"]),
+.qst-grid-act-skill > select,
+.qst-grid-skill-check > select { width: 100%; min-width: 0; flex: none; }
+.qst-grid-skill-check > input[type="checkbox"] { justify-self: start; margin: 0; }
+.qst-grid-act-skill > span, .qst-grid-skill-check > span { min-width: 0; width: auto; }
+.qst-grid-act-skill > .qst-reward-head-sp,
+.qst-grid-skill-check > .qst-reward-head-sp { min-width: 0; width: 28px; }

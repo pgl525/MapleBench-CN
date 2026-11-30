@@ -390,6 +390,9 @@ export const api = {
   stringList: (kind, query, limit, options) =>
     get(`/api/string/list?kind=${q(kind)}${query ? `&q=${q(query)}` : ''}&limit=${limit ?? 200}`, options),
   stringEntry: (kind, id) => get(`/api/string/entry?kind=${q(kind)}&id=${id}`),
+  // 20261130pan修改：任务编辑器里按 ID 批量取只读名称（item/mob/npc/skill/map）。
+  stringNames: (kind, ids, options) =>
+    get(`/api/string/names?kind=${q(kind)}&ids=${encodeURIComponent(ids.join(','))}`, options),
   stringWrite: (payload) => post('/api/string/write', payload),
   stringBulk: (payload) => post('/api/string/bulk', payload),
 

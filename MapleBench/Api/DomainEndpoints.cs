@@ -123,6 +123,36 @@ public static class DomainEndpoints
         api.MapGet("/string/entry", (string kind, int id, StringEditService strings) =>
             Results.Ok(strings.Entry(kind, id)));
 
+        // 20261130pan修改：任务编辑器只显示 ID 对应名称，不提供编辑。
+        // 批量取值避免每个 ID 一次请求；StringPoolService 内部按 kind 缓存，这里只是读取。
+        api.MapGet("/string/names", (string kind, string ids, StringPoolService strings) =>
+        {
+            // HasSource 不触发全量解析：String.wz 没打开时直接返回空，避免为了显示标签去建索引。
+            if (!strings.HasSource)
+                return Results.Ok(new { available = false, names = new Dictionary<int, string>() });
+
+            var names = new Dictionary<int, string>();
+            foreach (string part in (ids ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!int.TryParse(part.Trim(), out int id) || id <= 0)
+                    continue;
+                if (names.ContainsKey(id))
+                    continue;
+                string? name = kind switch
+                {
+                    "item" => strings.GetItemName(id),
+                    "mob" => strings.GetMobName(id),
+                    "npc" => strings.GetNpcName(id),
+                    "skill" => strings.GetSkillName(id),
+                    "map" => strings.GetMapName(id),
+                    _ => null,
+                };
+                if (!string.IsNullOrWhiteSpace(name))
+                    names[id] = name;
+            }
+            return Results.Ok(new { available = true, names });
+        });
+
         api.MapPost("/string/write", (StringWriteRequest request, StringEditService strings) =>
             Results.Ok(strings.Write(request)));
 
