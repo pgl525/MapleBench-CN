@@ -606,8 +606,8 @@ public sealed class MobService
             // fifteen. Same reason the cash shop batches a bulk add.
             using IDisposable batch = _undo.Batch(
                 request.Fields.Count == 1
-                    ? $"Edit {request.Fields[0].Key}"
-                    : $"Edit {request.Fields.Count} mob fields");
+                    ? $"编辑 {request.Fields[0].Key}"
+                    : $"编辑 {request.Fields.Count} 个怪物字段");
 
             foreach (MobFieldWrite field in request.Fields)
             {
@@ -617,8 +617,8 @@ public sealed class MobService
                     if (IsContainer(image, field.Key))
                     {
                         throw new InvalidOperationException(
-                            $"'{field.Key}' holds a group of values, not one value. " +
-                            "Open it in the Explorer to edit what is inside it.");
+                            $"“{field.Key}”是一组值，不是单个值。" +
+                            "请在资源管理器中打开它，编辑其中的内容。");
                     }
                     _edit.SetValue(fieldPath, field.Value);
                 }
@@ -654,7 +654,7 @@ public sealed class MobService
     public MobBulkResultDto Bulk(MobBulkRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Field))
-            throw new InvalidOperationException("No field was chosen.");
+            throw new InvalidOperationException("未选择字段。");
 
         MobBulkResultDto result = new();
 
@@ -697,7 +697,7 @@ public sealed class MobService
                     // exists; silently adding a field to a thousand mobs because a
                     // dropdown offered it is not a thing to do by accident.
                     change.Skipped = true;
-                    change.Reason = "This mob has no such field.";
+                    change.Reason = "此怪物没有该字段。";
                     continue;
                 }
 
@@ -707,7 +707,7 @@ public sealed class MobService
                 if (!double.TryParse(before, NumberStyles.Any, CultureInfo.InvariantCulture, out double current))
                 {
                     change.Skipped = true;
-                    change.Reason = "The current value is not a number.";
+                    change.Reason = "当前值不是数字。";
                     continue;
                 }
 
@@ -717,7 +717,7 @@ public sealed class MobService
                     "multiply" => current * request.Value,
                     "percent" => current * (1 + request.Value / 100),
                     "set" => request.Value,
-                    _ => throw new InvalidOperationException($"Unknown operation '{request.Op}'."),
+                    _ => throw new InvalidOperationException($"未知操作“{request.Op}”。"),
                 };
 
                 // Rounding is a choice, not a default. The reference this is
@@ -744,7 +744,7 @@ public sealed class MobService
             if (!request.DryRun && writes.Count > 0)
             {
                 using IDisposable batch = _undo.Batch(
-                    $"{request.Op} {request.Field} on {writes.Count} mobs");
+                    $"在 {writes.Count} 个怪物上执行 {request.Op} {request.Field}");
 
                 // Per row, because a throw here used to abandon the loop with the
                 // earlier rows already written and Applied never assigned -- the
@@ -805,7 +805,7 @@ public sealed class MobService
     {
         object node = _session.Resolve(path);
         return node as WzImage
-            ?? throw new InvalidOperationException($"'{path}' is not a mob image.");
+            ?? throw new InvalidOperationException($"“{path}”不是怪物图像。");
     }
 
     private void EnsureInfo(WzImage image, string imagePath)

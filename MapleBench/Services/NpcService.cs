@@ -50,80 +50,80 @@ public static class NpcFieldCatalog
     /// <summary>Section order on the card. Anything uncatalogued lands in "Other".</summary>
     public static readonly string[] GroupOrder =
     {
-        "Identity", "Services", "Dialogue", "Behaviour", "Display", "Position", "Other",
+        "身份", "服务", "对话", "行为", "显示", "位置", "其他",
     };
 
     private static readonly NpcFieldSpec[] All =
     {
         // --- Identity -------------------------------------------------------
-        new("link",               "Links to",                "Identity", NpcFieldKind.Text,
-            Hint: "This NPC's animations come from the linked image. Edits to art here will not take effect."),
-        new("name",               "Name override",           "Identity", NpcFieldKind.Text,
-            Hint: "Rare. The displayed name normally comes from String.wz, not from here."),
-        new("quest",              "Quest script",            "Identity", NpcFieldKind.Text),
-        new("imitate",            "Imitates NPC",            "Identity"),
-        new("componentNPC",       "Component NPC",           "Identity", NpcFieldKind.Flag),
+        new("link",               "链接至",                  "身份", NpcFieldKind.Text,
+            Hint: "此 NPC 的动画来自链接的图像，在这里改美术不会生效。"),
+        new("name",               "名称覆盖",                "身份", NpcFieldKind.Text,
+            Hint: "少见。显示名称通常来自 String.wz，而不是这里。"),
+        new("quest",              "任务脚本",                "身份", NpcFieldKind.Text),
+        new("imitate",            "模仿 NPC",                "身份"),
+        new("componentNPC",       "组件 NPC",                "身份", NpcFieldKind.Flag),
 
         // --- Services (what a player can actually do with this NPC) ---------
-        new("shop",               "Opens a shop",            "Services", NpcFieldKind.Flag,
-            Hint: "The stock itself lives in the server's shop table, not in Npc.wz."),
-        new("scriptNpcShop",      "Shop opened by script",   "Services", NpcFieldKind.Flag),
-        new("noNpcShop",          "Never opens a shop",      "Services", NpcFieldKind.Flag),
-        new("noDiscountPrice",    "No discounts",            "Services", NpcFieldKind.Flag),
-        new("trunkPut",           "Storage deposit fee",     "Services", NpcFieldKind.Int, "mesos"),
-        new("trunkGet",           "Storage withdrawal fee",  "Services", NpcFieldKind.Int, "mesos"),
-        new("storebank",          "Storage keeper",          "Services", NpcFieldKind.Flag),
-        new("parcel",             "Parcel service",          "Services", NpcFieldKind.Flag,
-            Hint: "Duey — sends items between characters."),
-        new("cash",               "Cash shop",               "Services", NpcFieldKind.Flag),
-        new("guildRank",          "Guild ranking",           "Services", NpcFieldKind.Flag),
-        new("rpsGame",            "Rock-paper-scissors",     "Services", NpcFieldKind.Flag),
+        new("shop",               "打开商店",                "服务", NpcFieldKind.Flag,
+            Hint: "商品本身存在服务端商店表里，不在 Npc.wz 中。"),
+        new("scriptNpcShop",      "脚本开启的商店",          "服务", NpcFieldKind.Flag),
+        new("noNpcShop",          "永不打开商店",            "服务", NpcFieldKind.Flag),
+        new("noDiscountPrice",    "不打折",                  "服务", NpcFieldKind.Flag),
+        new("trunkPut",           "仓库存入费用",            "服务", NpcFieldKind.Int, "mesos"),
+        new("trunkGet",           "仓库取出费用",            "服务", NpcFieldKind.Int, "mesos"),
+        new("storebank",          "仓库管理员",              "服务", NpcFieldKind.Flag),
+        new("parcel",             "快递服务",                "服务", NpcFieldKind.Flag,
+            Hint: "杜伊——在角色之间邮寄物品。"),
+        new("cash",               "商城",                    "服务", NpcFieldKind.Flag),
+        new("guildRank",          "公会排名",                "服务", NpcFieldKind.Flag),
+        new("rpsGame",            "石头剪刀布",              "服务", NpcFieldKind.Flag),
 
         // --- Dialogue -------------------------------------------------------
-        new("script",             "Script bindings",         "Dialogue", NpcFieldKind.Text,
-            Hint: "A group: script/0/script names the handler the server runs."),
-        new("speak",              "Chat lines",              "Dialogue", NpcFieldKind.Text,
-            Hint: "A group of keys ('n0', 'd1') into String.wz — the text itself is edited there."),
-        new("scriptDelay",        "Script delay",            "Dialogue", NpcFieldKind.Int, "s"),
-        new("talkMouseOnly",      "Click to talk only",      "Dialogue", NpcFieldKind.Flag),
-        new("distanceForSelect",  "Click distance",          "Dialogue", NpcFieldKind.Int, "px"),
-        new("sayFlip",            "Flip while speaking",     "Dialogue", NpcFieldKind.Flag),
-        new("partnerSpeechQuest", "Partner speech quest",    "Dialogue", NpcFieldKind.Flag),
+        new("script",             "脚本绑定",                "对话", NpcFieldKind.Text,
+            Hint: "这是一个组：script/0/script 指定服务端运行的脚本。"),
+        new("speak",              "对话文本",                "对话", NpcFieldKind.Text,
+            Hint: "一组指向 String.wz 的键（如 'n0'、'd1'），文字本身在那里编辑。"),
+        new("scriptDelay",        "脚本延迟",                "对话", NpcFieldKind.Int, "s"),
+        new("talkMouseOnly",      "仅点击对话",              "对话", NpcFieldKind.Flag),
+        new("distanceForSelect",  "点击距离",                "对话", NpcFieldKind.Int, "px"),
+        new("sayFlip",            "说话时翻转",              "对话", NpcFieldKind.Flag),
+        new("partnerSpeechQuest", "伴侣对话任务",            "对话", NpcFieldKind.Flag),
 
         // --- Behaviour ------------------------------------------------------
-        new("forceMove",          "Wanders",                 "Behaviour", NpcFieldKind.Flag),
-        new("speed",              "Move speed",              "Behaviour"),
-        new("hide",               "Hidden",                  "Behaviour", NpcFieldKind.Flag,
-            Hint: "The NPC is spawned but not drawn."),
-        new("float",              "Floats",                  "Behaviour", NpcFieldKind.Flag),
-        new("hideQuestBalloon",   "Hide quest balloon",      "Behaviour", NpcFieldKind.Flag),
-        new("notRecommend",       "Not recommended",         "Behaviour", NpcFieldKind.Flag),
+        new("forceMove",          "游走",                    "行为", NpcFieldKind.Flag),
+        new("speed",              "移动速度",                "行为"),
+        new("hide",               "隐藏",                    "行为", NpcFieldKind.Flag,
+            Hint: "NPC 会生成但不显示。"),
+        new("float",              "悬浮",                    "行为", NpcFieldKind.Flag),
+        new("hideQuestBalloon",   "隐藏任务气球",            "行为", NpcFieldKind.Flag),
+        new("notRecommend",       "不推荐",                  "行为", NpcFieldKind.Flag),
 
         // --- Display --------------------------------------------------------
-        new("hideName",           "Hide name tag",           "Display", NpcFieldKind.Flag,
-            Hint: "The most common field an NPC carries — 3,219 of 10,742 in a v232 client."),
-        new("dcMark",             "Show marker",             "Display", NpcFieldKind.Flag),
-        new("questIconPreStart",  "Quest icon (available)",  "Display"),
-        new("questIconPerform",   "Quest icon (in progress)", "Display"),
-        new("questIconPreComplete", "Quest icon (ready)",    "Display"),
-        new("questIconComplete",  "Quest icon (done)",       "Display"),
-        new("illustration",       "Illustration",            "Display", NpcFieldKind.Text),
-        new("illustration2",      "Illustration (large)",    "Display", NpcFieldKind.Text),
-        new("default",            "Default frame",           "Display", NpcFieldKind.Text),
-        new("MapleTV",            "MapleTV screen",          "Display", NpcFieldKind.Flag),
+        new("hideName",           "隐藏名称",                "显示", NpcFieldKind.Flag,
+            Hint: "隐藏 NPC 脚下的名称标签，常用于无名称或以图像代替名称的 NPC。"),
+        new("dcMark",             "显示标记",                "显示", NpcFieldKind.Flag),
+        new("questIconPreStart",  "任务图标（可接）",        "显示"),
+        new("questIconPerform",   "任务图标（进行中）",      "显示"),
+        new("questIconPreComplete", "任务图标（可交）",      "显示"),
+        new("questIconComplete",  "任务图标（已完成）",      "显示"),
+        new("illustration",       "立绘",                    "显示", NpcFieldKind.Text),
+        new("illustration2",      "立绘（大）",              "显示", NpcFieldKind.Text),
+        new("default",            "默认帧",                  "显示", NpcFieldKind.Text),
+        new("MapleTV",            "MapleTV 屏幕",            "显示", NpcFieldKind.Flag),
 
         // --- Position -------------------------------------------------------
-        new("dcLeft",             "Dialogue box left",       "Position", NpcFieldKind.Int, "px"),
-        new("dcRight",            "Dialogue box right",      "Position", NpcFieldKind.Int, "px"),
-        new("dcTop",              "Dialogue box top",        "Position", NpcFieldKind.Int, "px"),
-        new("dcBottom",           "Dialogue box bottom",     "Position", NpcFieldKind.Int, "px"),
-        new("forcedZPage",        "Forced Z page",           "Position"),
-        new("forcedZMass",        "Forced Z mass",           "Position"),
-        new("quarterViewYOffset", "Quarter-view Y offset",   "Position", NpcFieldKind.Int, "px"),
-        new("MapleTVmsgX",        "TV message X",            "Position", NpcFieldKind.Int, "px"),
-        new("MapleTVmsgY",        "TV message Y",            "Position", NpcFieldKind.Int, "px"),
-        new("MapleTVadX",         "TV advert X",             "Position", NpcFieldKind.Int, "px"),
-        new("MapleTVadY",         "TV advert Y",             "Position", NpcFieldKind.Int, "px"),
+        new("dcLeft",             "对话框左边距",            "位置", NpcFieldKind.Int, "px"),
+        new("dcRight",            "对话框右边距",            "位置", NpcFieldKind.Int, "px"),
+        new("dcTop",              "对话框上边距",            "位置", NpcFieldKind.Int, "px"),
+        new("dcBottom",           "对话框下边距",            "位置", NpcFieldKind.Int, "px"),
+        new("forcedZPage",        "强制 Z 页",               "位置"),
+        new("forcedZMass",        "强制 Z 层",               "位置"),
+        new("quarterViewYOffset", "斜视角 Y 偏移",           "位置", NpcFieldKind.Int, "px"),
+        new("MapleTVmsgX",        "TV 消息 X",               "位置", NpcFieldKind.Int, "px"),
+        new("MapleTVmsgY",        "TV 消息 Y",               "位置", NpcFieldKind.Int, "px"),
+        new("MapleTVadX",         "TV 广告 X",               "位置", NpcFieldKind.Int, "px"),
+        new("MapleTVadY",         "TV 广告 Y",               "位置", NpcFieldKind.Int, "px"),
     };
 
     private static readonly Dictionary<string, NpcFieldSpec> ByKey =
@@ -141,7 +141,7 @@ public static class NpcFieldCatalog
     /// client most needs to see.
     /// </summary>
     public static NpcFieldSpec Unknown(string key) =>
-        new(key, key, "Other", NpcFieldKind.Text);
+        new(key, key, "其他", NpcFieldKind.Text);
 
     /// <summary>The catalog's index for a group, for stable ordering.</summary>
     public static int GroupRank(string group)
@@ -635,13 +635,13 @@ public sealed class NpcService
             if (dto.LinkTarget != null)
             {
                 dto.Warnings.Add(
-                    $"This NPC links to {dto.LinkTarget}. Its animations come from that image, " +
-                    "so replacing art here does nothing — open the linked NPC instead.");
+                    $"此 NPC 链接至 {dto.LinkTarget}，其动画来自那个图像，" +
+                    "所以在这里替换美术不会生效——请打开被链接的 NPC 进行修改。");
             }
             if (info == null)
             {
                 dto.Warnings.Add(
-                    "This image has no 'info' node. Editing a field will create one.");
+                    "此图像没有“info”节点。编辑字段时将自动创建。");
             }
         }
 
@@ -655,7 +655,7 @@ public sealed class NpcService
         if (!_stringEdit.IsAvailable)
         {
             dto.Warnings.Add(
-                "String.wz is not open, so this NPC's name and chat text cannot be shown or edited.");
+                "String.wz 未打开，无法显示或编辑此 NPC 的名称和对话文本。");
         }
         else if (string.IsNullOrEmpty(dto.Name))
         {
@@ -665,8 +665,8 @@ public sealed class NpcService
             // keys — both show up blank in game, and testing for the entry
             // alone silently passed the second group.
             dto.Warnings.Add(entry.Present
-                ? $"String.wz has an entry for NPC {npcId} but no name in it, so it appears blank in game."
-                : $"Nothing in String.wz names NPC {npcId}, so it appears blank in game.");
+                ? $"String.wz 中有 NPC {npcId} 的条目，但里面没有名称，所以游戏里显示为空白。"
+                : $"String.wz 中没有任何内容为 NPC {npcId} 命名，所以游戏里显示为空白。");
         }
         return dto;
     }
@@ -829,8 +829,8 @@ public sealed class NpcService
             // fifteen. Same reason the cash shop batches a bulk add.
             using IDisposable batch = _undo.Batch(
                 request.Fields.Count == 1
-                    ? $"Edit {request.Fields[0].Key}"
-                    : $"Edit {request.Fields.Count} NPC fields");
+                    ? $"编辑 {request.Fields[0].Key}"
+                    : $"编辑 {request.Fields.Count} 个 NPC 字段");
 
             foreach (NpcFieldWrite field in request.Fields)
             {
@@ -840,8 +840,8 @@ public sealed class NpcService
                     if (IsContainer(image, field.Key))
                     {
                         throw new InvalidOperationException(
-                            $"'{field.Key}' holds a group of values, not one value. " +
-                            "Open it in the Explorer to edit what is inside it.");
+                            $"“{field.Key}”是一组值，不是单个值。" +
+                            "请在资源管理器中打开它，编辑其中的内容。");
                     }
                     _edit.SetValue(fieldPath, field.Value);
                 }
@@ -882,11 +882,11 @@ public sealed class NpcService
     public NpcBulkResultDto Bulk(NpcBulkRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Field))
-            throw new InvalidOperationException("No field was chosen.");
+            throw new InvalidOperationException("未选择字段。");
 
         string op = string.IsNullOrWhiteSpace(request.Op) ? "set" : request.Op.Trim();
         if (op is not ("set" or "add" or "multiply" or "percent"))
-            throw new InvalidOperationException($"Unknown operation '{request.Op}'.");
+            throw new InvalidOperationException($"未知操作“{request.Op}”。");
 
         // Parsed once, invariant, before anything is touched: an arithmetic run
         // whose operand is not a number is a bad request, not 500 bad rows.
@@ -897,7 +897,7 @@ public sealed class NpcService
                 request.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out operand))
         {
             throw new InvalidOperationException(
-                $"'{request.Value}' is not a number, so it cannot be used with '{op}'.");
+                $"“{request.Value}”不是数字，不能用于“{op}”运算。");
         }
 
         NpcBulkResultDto result = new() { DryRun = request.DryRun };
@@ -942,14 +942,14 @@ public sealed class NpcService
                     // because a dropdown offered it is not a thing to do by
                     // accident. The NPC card creates it, one NPC at a time.
                     change.Skipped = true;
-                    change.Reason = "This NPC has no such field. Add it from the NPC card first.";
+                    change.Reason = "此 NPC 没有该字段。请先从 NPC 详情卡片添加。";
                     continue;
                 }
 
                 if (property.WzValue == null && property.WzProperties?.Count > 0)
                 {
                     change.Skipped = true;
-                    change.Reason = $"'{request.Field}' holds a group of values here, not one value.";
+                    change.Reason = $"“{request.Field}”在此处是一组值，不是单个值。";
                     continue;
                 }
 
@@ -965,7 +965,7 @@ public sealed class NpcService
                     if (!double.TryParse(before, NumberStyles.Any, CultureInfo.InvariantCulture, out double current))
                     {
                         change.Skipped = true;
-                        change.Reason = "The current value is not a number.";
+                        change.Reason = "当前值不是数字。";
                         continue;
                     }
 
@@ -994,7 +994,7 @@ public sealed class NpcService
                 if (string.Equals(change.Before, change.After, StringComparison.Ordinal))
                 {
                     change.Skipped = true;
-                    change.Reason = "Already set to this.";
+                    change.Reason = "已经是此值。";
                     continue;
                 }
 
@@ -1005,7 +1005,7 @@ public sealed class NpcService
             if (!request.DryRun && writes.Count > 0)
             {
                 using IDisposable batch = _undo.Batch(
-                    $"{op} {request.Field} on {writes.Count} NPCs");
+                    $"对 {writes.Count} 个 NPC 执行 {op} {request.Field}");
 
                 // Per row, because a throw here used to abandon the loop with the
                 // earlier rows already written and Applied never assigned -- the
@@ -1065,7 +1065,7 @@ public sealed class NpcService
     {
         object node = _session.Resolve(path);
         return node as WzImage
-            ?? throw new InvalidOperationException($"'{path}' is not an NPC image.");
+            ?? throw new InvalidOperationException($"“{path}”不是 NPC 图像。");
     }
 
     private void EnsureInfo(WzImage image, string imagePath)

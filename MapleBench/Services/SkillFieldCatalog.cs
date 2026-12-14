@@ -64,139 +64,139 @@ public static class SkillFieldCatalog
     /// <summary>Section order. Anything uncatalogued lands in "Other".</summary>
     public static readonly string[] GroupOrder =
     {
-        "Progression", "Damage", "Cost", "Timing", "Targeting",
-        "Effects", "Stats", "Requirements", "Slots", "Other",
+        "成长", "伤害", "消耗", "时机", "目标",
+        "效果", "属性", "需求", "槽位", "其他",
     };
 
     private static readonly SkillFieldSpec[] All =
     {
         // --- Progression ----------------------------------------------------
-        new("maxLevel",        "Maximum level",          "Progression", SkillFieldKind.Int, null,
-            Hint: "How many levels the common formulas are evaluated for. Only meaningful with a common block."),
-        new("masterLevel",     "Master level",           "Progression", SkillFieldKind.Int, null,
-            Hint: "The cap before a mastery book is used."),
-        new("combatOrders",    "Combat Orders affects",  "Progression", SkillFieldKind.Flag),
+        new("maxLevel",        "最大等级",               "成长", SkillFieldKind.Int, null,
+            Hint: "通用公式计算到第几级。只有存在通用技能块（common）时才有意义。"),
+        new("masterLevel",     "精通等级",               "成长", SkillFieldKind.Int, null,
+            Hint: "使用精通书之前的上限。"),
+        new("combatOrders",    "战斗命令影响",           "成长", SkillFieldKind.Flag),
 
         // --- Damage ---------------------------------------------------------
-        new("damage",          "Damage",                 "Damage", SkillFieldKind.Int, "%",   // 1,362 skills
-            Hint: "A percentage of the character's attack, not a flat number."),
-        new("damagepc",        "Damage per count",       "Damage", SkillFieldKind.Int, "%"),
-        new("attackCount",     "Hits per attack",        "Damage"),                            // 983
-        new("bulletCount",     "Bullets fired",          "Damage"),                            // 124
-        new("mobCount",        "Monsters hit",           "Damage"),                            // 1,278
-        new("mastery",         "Mastery",                "Damage", SkillFieldKind.Int, "%"),   // 99
-        new("pad",             "Attack power",           "Damage"),
-        new("mad",             "Magic attack",           "Damage"),
-        new("padX",            "Attack power bonus",     "Damage"),                            // 131
-        new("madX",            "Magic attack bonus",     "Damage"),                            // 64
-        new("fixdamage",       "Fixed damage",           "Damage", SkillFieldKind.Int, null,
-            Hint: "Every hit deals exactly this, ignoring attack. -1 disables it."),
-        new("criticaldamage",  "Critical damage",        "Damage", SkillFieldKind.Int, "%"),   // 82
-        new("criticaldamageMin", "Min critical damage",  "Damage", SkillFieldKind.Int, "%"),
-        new("criticaldamageMax", "Max critical damage",  "Damage", SkillFieldKind.Int, "%"),
-        new("cr",              "Critical rate",          "Damage", SkillFieldKind.Int, "%"),   // 131
-        new("damR",            "Damage increase",        "Damage", SkillFieldKind.Int, "%"),   // 184
-        new("bdR",             "Boss damage",            "Damage", SkillFieldKind.Int, "%"),   // 66
-        new("ignoreMobpdpR",   "Ignore monster DEF",     "Damage", SkillFieldKind.Int, "%"),   // 109
-        new("dot",             "Damage over time",       "Damage", SkillFieldKind.Int, null,   // 106
-            Hint: "Damage dealt each tick, for dotTime seconds."),
-        new("dotTime",         "DoT duration",           "Damage", SkillFieldKind.Int, "s"),   // 91
-        new("dotInterval",     "DoT tick interval",      "Damage", SkillFieldKind.Int, "s"),   // 88
-        new("damPlus",         "Flat damage bonus",      "Damage"),                            // 47
+        new("damage",          "伤害",                   "伤害", SkillFieldKind.Int, "%",   // 1,362 skills
+            Hint: "是角色攻击力的百分比，不是固定数值。"),
+        new("damagepc",        "每段伤害",               "伤害", SkillFieldKind.Int, "%"),
+        new("attackCount",     "每次攻击段数",           "伤害"),                            // 983
+        new("bulletCount",     "发射子弹数",             "伤害"),                            // 124
+        new("mobCount",        "命中怪物数",             "伤害"),                            // 1,278
+        new("mastery",         "精通",                   "伤害", SkillFieldKind.Int, "%"),   // 99
+        new("pad",             "物理攻击",               "伤害"),
+        new("mad",             "魔法攻击",               "伤害"),
+        new("padX",            "物理攻击加成",           "伤害"),                            // 131
+        new("madX",            "魔法攻击加成",           "伤害"),                            // 64
+        new("fixdamage",       "固定伤害",               "伤害", SkillFieldKind.Int, null,
+            Hint: "每次攻击固定造成此值，无视攻击力。-1 表示关闭。"),
+        new("criticaldamage",  "暴击伤害",               "伤害", SkillFieldKind.Int, "%"),   // 82
+        new("criticaldamageMin", "最小暴击伤害",         "伤害", SkillFieldKind.Int, "%"),
+        new("criticaldamageMax", "最大暴击伤害",         "伤害", SkillFieldKind.Int, "%"),
+        new("cr",              "暴击率",                 "伤害", SkillFieldKind.Int, "%"),   // 131
+        new("damR",            "伤害增加",               "伤害", SkillFieldKind.Int, "%"),   // 184
+        new("bdR",             "BOSS 伤害",              "伤害", SkillFieldKind.Int, "%"),   // 66
+        new("ignoreMobpdpR",   "无视怪物防御",           "伤害", SkillFieldKind.Int, "%"),   // 109
+        new("dot",             "持续伤害",               "伤害", SkillFieldKind.Int, null,   // 106
+            Hint: "每一跳造成的伤害，持续 dotTime 秒。"),
+        new("dotTime",         "持续伤害时长",           "伤害", SkillFieldKind.Int, "s"),   // 91
+        new("dotInterval",     "持续伤害跳间隔",         "伤害", SkillFieldKind.Int, "s"),   // 88
+        new("damPlus",         "固定伤害加成",           "伤害"),                            // 47
 
         // --- Cost -----------------------------------------------------------
-        new("mpCon",           "MP cost",                "Cost"),                              // 1,522
-        new("hpCon",           "HP cost",                "Cost"),                              // 36
-        new("mpRCon",          "MP cost (of max MP)",    "Cost", SkillFieldKind.Int, "%"),
-        new("hpRCon",          "HP cost (of max HP)",    "Cost", SkillFieldKind.Int, "%"),     // 26
-        new("forceCon",        "Force cost",             "Cost"),                              // 82
-        new("bulletConsume",   "Bullets consumed",       "Cost"),                              // 16
-        new("itemCon",         "Item consumed",          "Cost", SkillFieldKind.Int, null,
-            Hint: "An item id, not a count — itemConNo holds the count."),
-        new("itemConNo",       "Items consumed",         "Cost"),
-        new("iceGageCon",      "Ice gauge cost",         "Cost"),                              // 100
-        new("mpConReduce",     "MP cost reduction",      "Cost", SkillFieldKind.Int, "%"),
+        new("mpCon",           "MP 消耗",                "消耗"),                              // 1,522
+        new("hpCon",           "HP 消耗",                "消耗"),                              // 36
+        new("mpRCon",          "MP 消耗（最大 MP 的百分比）", "消耗", SkillFieldKind.Int, "%"),
+        new("hpRCon",          "HP 消耗（最大 HP 的百分比）", "消耗", SkillFieldKind.Int, "%"),     // 26
+        new("forceCon",        "能量消耗",               "消耗"),                              // 82
+        new("bulletConsume",   "消耗子弹数",             "消耗"),                              // 16
+        new("itemCon",         "消耗物品",               "消耗", SkillFieldKind.Int, null,
+            Hint: "这里是物品 ID，不是数量——数量在 itemConNo 里。"),
+        new("itemConNo",       "消耗物品数量",           "消耗"),
+        new("iceGageCon",      "冰系量表消耗",           "消耗"),                              // 100
+        new("mpConReduce",     "MP 消耗减少",            "消耗", SkillFieldKind.Int, "%"),
 
         // --- Timing ---------------------------------------------------------
         // Seconds unless the key says otherwise; see the class comment.
-        new("time",            "Duration",               "Timing", SkillFieldKind.Int, "s"),   // 1,207
-        new("subTime",         "Secondary duration",     "Timing", SkillFieldKind.Int, "s"),   // 166
-        new("cooltime",        "Cooldown",               "Timing", SkillFieldKind.Int, "s"),   // 651
-        new("cooltimeMS",      "Cooldown",               "Timing", SkillFieldKind.Int, "ms"),  // 27
-        new("attackDelay",     "Attack delay",           "Timing", SkillFieldKind.Int, "ms"),  // 65
-        new("ballDelay",       "Projectile delay",       "Timing", SkillFieldKind.Int, "ms"),  // 32
-        new("cancelableTime",  "Cancelable after",       "Timing", SkillFieldKind.Int, "ms"),  // 88
-        new("updatableTime",   "Refreshable after",      "Timing", SkillFieldKind.Int, "ms"),  // 64
+        new("time",            "持续时间",               "时机", SkillFieldKind.Int, "s"),   // 1,207
+        new("subTime",         "次要持续时间",           "时机", SkillFieldKind.Int, "s"),   // 166
+        new("cooltime",        "冷却时间",               "时机", SkillFieldKind.Int, "s"),   // 651
+        new("cooltimeMS",      "冷却时间（毫秒）",       "时机", SkillFieldKind.Int, "ms"),  // 27
+        new("attackDelay",     "攻击延迟",               "时机", SkillFieldKind.Int, "ms"),  // 65
+        new("ballDelay",       "弹道延迟",               "时机", SkillFieldKind.Int, "ms"),  // 32
+        new("cancelableTime",  "可取消时间",             "时机", SkillFieldKind.Int, "ms"),  // 88
+        new("updatableTime",   "可刷新时间",             "时机", SkillFieldKind.Int, "ms"),  // 64
 
         // --- Targeting ------------------------------------------------------
-        new("lt",              "Attack box: top-left",   "Targeting", SkillFieldKind.Point, null,   // 1,309
-            Hint: "Relative to the character. Stored as a point, so it is the same at every level."),
-        new("rb",              "Attack box: bottom-right", "Targeting", SkillFieldKind.Point),      // 1,309
-        new("lt2",             "Second box: top-left",   "Targeting", SkillFieldKind.Point),        // 71
-        new("rb2",             "Second box: bottom-right", "Targeting", SkillFieldKind.Point),      // 71
-        new("range",           "Range",                  "Targeting", SkillFieldKind.Int, "px"),    // 223
+        new("lt",              "攻击范围：左上",         "目标", SkillFieldKind.Point, null,   // 1,309
+            Hint: "相对角色的坐标。以点存储，所以各级都一样。"),
+        new("rb",              "攻击范围：右下",         "目标", SkillFieldKind.Point),      // 1,309
+        new("lt2",             "第二范围：左上",         "目标", SkillFieldKind.Point),        // 71
+        new("rb2",             "第二范围：右下",         "目标", SkillFieldKind.Point),      // 71
+        new("range",           "范围",                   "目标", SkillFieldKind.Int, "px"),    // 223
 
         // --- Effects --------------------------------------------------------
-        new("prop",            "Chance to trigger",      "Effects", SkillFieldKind.Int, "%"),  // 500
-        new("subProp",         "Secondary chance",       "Effects", SkillFieldKind.Int, "%"),  // 19
-        new("hcProp",          "Hyper chance",           "Effects", SkillFieldKind.Int, "%"),  // 52
-        new("stanceProp",      "Stance chance",          "Effects", SkillFieldKind.Int, "%"),  // 30
-        new("morph",           "Morph id",               "Effects"),                           // 29
-        new("speed",           "Movement speed",         "Effects", SkillFieldKind.Int, "%"),  // 43
-        new("jump",            "Jump",                   "Effects", SkillFieldKind.Int, "%"),  // 7
-        new("asrR",            "Abnormal status resist", "Effects", SkillFieldKind.Int, "%"),  // 71
-        new("terR",            "Elemental resist",       "Effects", SkillFieldKind.Int, "%"),  // 52
-        new("mhpR",            "Max HP",                 "Effects", SkillFieldKind.Int, "%"),  // 70
-        new("mmpR",            "Max MP",                 "Effects", SkillFieldKind.Int, "%"),  // 36
-        new("er",              "Evasion rate",           "Effects", SkillFieldKind.Int, "%"),  // 31
-        new("speedMax",        "Speed cap",              "Effects", SkillFieldKind.Int, "%"),  // 38
-        new("actionSpeed",     "Attack speed",           "Effects"),                           // 37
-        new("psdSpeed",        "Passive speed",          "Effects", SkillFieldKind.Int, "%"),  // 54
-        new("psdJump",         "Passive jump",           "Effects", SkillFieldKind.Int, "%"),  // 41
-        new("expR",            "EXP gain",               "Effects", SkillFieldKind.Int, "%"),  // 16
+        new("prop",            "触发几率",               "效果", SkillFieldKind.Int, "%"),  // 500
+        new("subProp",         "次要几率",               "效果", SkillFieldKind.Int, "%"),  // 19
+        new("hcProp",          "超级几率",               "效果", SkillFieldKind.Int, "%"),  // 52
+        new("stanceProp",      "霸体几率",               "效果", SkillFieldKind.Int, "%"),  // 30
+        new("morph",           "变身 ID",                "效果"),                           // 29
+        new("speed",           "移动速度",               "效果", SkillFieldKind.Int, "%"),  // 43
+        new("jump",            "跳跃力",                 "效果", SkillFieldKind.Int, "%"),  // 7
+        new("asrR",            "异常状态抗性",           "效果", SkillFieldKind.Int, "%"),  // 71
+        new("terR",            "元素抗性",               "效果", SkillFieldKind.Int, "%"),  // 52
+        new("mhpR",            "最大 HP",                "效果", SkillFieldKind.Int, "%"),  // 70
+        new("mmpR",            "最大 MP",                "效果", SkillFieldKind.Int, "%"),  // 36
+        new("er",              "回避率",                 "效果", SkillFieldKind.Int, "%"),  // 31
+        new("speedMax",        "速度上限",               "效果", SkillFieldKind.Int, "%"),  // 38
+        new("actionSpeed",     "攻击速度",               "效果"),                           // 37
+        new("psdSpeed",        "被动速度",               "效果", SkillFieldKind.Int, "%"),  // 54
+        new("psdJump",         "被动跳跃",               "效果", SkillFieldKind.Int, "%"),  // 41
+        new("expR",            "经验获取",               "效果", SkillFieldKind.Int, "%"),  // 16
 
         // --- Stats ----------------------------------------------------------
-        new("pdd",             "Weapon defense",         "Stats"),
-        new("mdd",             "Magic defense",          "Stats"),
-        new("acc",             "Accuracy",               "Stats"),
-        new("eva",             "Avoidability",           "Stats"),
-        new("strX",            "STR bonus",              "Stats"),                             // 83
-        new("dexX",            "DEX bonus",              "Stats"),                             // 92
-        new("intX",            "INT bonus",              "Stats"),                             // 66
-        new("lukX",            "LUK bonus",              "Stats"),                             // 68
-        new("indiePad",        "Attack (independent)",   "Stats", SkillFieldKind.Int, null,    // 128
-            Hint: "'indie' bonuses stack with every other source rather than replacing them."),
-        new("indieMad",        "Magic attack (independent)", "Stats"),                         // 109
-        new("indieDamR",       "Damage (independent)",   "Stats", SkillFieldKind.Int, "%"),    // 70
+        new("pdd",             "武器防御",               "属性"),
+        new("mdd",             "魔法防御",               "属性"),
+        new("acc",             "命中",                   "属性"),
+        new("eva",             "回避",                   "属性"),
+        new("strX",            "力量加成",               "属性"),                             // 83
+        new("dexX",            "敏捷加成",               "属性"),                             // 92
+        new("intX",            "智力加成",               "属性"),                             // 66
+        new("lukX",            "幸运加成",               "属性"),                             // 68
+        new("indiePad",        "攻击（独立）",           "属性", SkillFieldKind.Int, null,    // 128
+            Hint: "'indie' 加成与其他所有来源叠加，而不是替换它们。"),
+        new("indieMad",        "魔法攻击（独立）",       "属性"),                         // 109
+        new("indieDamR",       "伤害（独立）",           "属性", SkillFieldKind.Int, "%"),    // 70
 
         // --- Requirements ---------------------------------------------------
-        new("req",             "Required skills",        "Requirements", SkillFieldKind.Text, null,
-            Hint: "A group of skill id -> level entries, not a single value."),
-        new("reqLev",          "Required character level", "Requirements"),
-        new("reqSkillLevel",   "Required skill level",   "Requirements"),
-        new("reqGuildLevel",   "Required guild level",   "Requirements"),
+        new("req",             "前置技能",               "需求", SkillFieldKind.Text, null,
+            Hint: "是「技能 ID -> 等级」的一组条目，不是单个数值。"),
+        new("reqLev",          "所需角色等级",           "需求"),
+        new("reqSkillLevel",   "所需技能等级",           "需求"),
+        new("reqGuildLevel",   "所需公会等级",           "需求"),
 
         // --- Slots ----------------------------------------------------------
         // The generic carriers. The description string in String.wz refers to them
         // by name ("Attack Power: +#x, Magic ATT: +#y"), so what they mean is
         // per-skill and the label cannot say more than this honestly.
-        new("x",               "Slot x",                 "Slots", SkillFieldKind.Int, null,    // 1,640
-            Hint: "General-purpose value. The skill's description text refers to it as #x."),
-        new("y",               "Slot y",                 "Slots", SkillFieldKind.Int, null,    // 866
-            Hint: "General-purpose value, referred to as #y in the description."),
-        new("z",               "Slot z",                 "Slots"),                             // 476
-        new("u",               "Slot u",                 "Slots"),                             // 221
-        new("v",               "Slot v",                 "Slots"),                             // 245
-        new("w",               "Slot w",                 "Slots"),                             // 390
-        new("s",               "Slot s",                 "Slots"),                             // 198
-        new("q",               "Slot q",                 "Slots"),                             // 142
-        new("t",               "Slot t",                 "Slots"),                             // 47
+        new("x",               "槽位 x",                 "槽位", SkillFieldKind.Int, null,    // 1,640
+            Hint: "通用数值。技能描述文本里用 #x 引用它。"),
+        new("y",               "槽位 y",                 "槽位", SkillFieldKind.Int, null,    // 866
+            Hint: "通用数值，在描述里用 #y 引用。"),
+        new("z",               "槽位 z",                 "槽位"),                             // 476
+        new("u",               "槽位 u",                 "槽位"),                             // 221
+        new("v",               "槽位 v",                 "槽位"),                             // 245
+        new("w",               "槽位 w",                 "槽位"),                             // 390
+        new("s",               "槽位 s",                 "槽位"),                             // 198
+        new("q",               "槽位 q",                 "槽位"),                             // 142
+        new("t",               "槽位 t",                 "槽位"),                             // 47
 
         // --- Other ----------------------------------------------------------
-        new("hs",              "Description key",        "Other", SkillFieldKind.Text, null,   // 1,782 level nodes
-            Hint: "Selects which description String.wz shows. Not a number."),
-        new("dateExpire",      "Expires on",             "Other", SkillFieldKind.Text, null,
-            Hint: "yyyyMMddHH. The skill stops working after this."),
+        new("hs",              "描述键",                 "其他", SkillFieldKind.Text, null,   // 1,782 level nodes
+            Hint: "指定 String.wz 显示哪段描述。不是数字。"),
+        new("dateExpire",      "到期时间",               "其他", SkillFieldKind.Text, null,
+            Hint: "格式 yyyyMMddHH。此后技能失效。"),
     };
 
     private static readonly Dictionary<string, SkillFieldSpec> ByKey =
@@ -213,7 +213,7 @@ public static class SkillFieldCatalog
     /// hiding them would make this tool useless.
     /// </summary>
     public static SkillFieldSpec Unknown(string key) =>
-        new(key, key, "Other", SkillFieldKind.Text);
+        new(key, key, "其他", SkillFieldKind.Text);
 
     /// <summary>The catalog's index for a group, for stable ordering.</summary>
     public static int GroupRank(string group)

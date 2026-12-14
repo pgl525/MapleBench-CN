@@ -174,11 +174,11 @@ public sealed class CompositionRunService
     public ComposeFolderDto ListArchives(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("A folder path is required.");
+            throw new ArgumentException("请指定文件夹路径。");
 
         string folder = Path.GetFullPath(path);
         if (!Directory.Exists(folder))
-            throw new DirectoryNotFoundException($"There is no folder at '{folder}'.");
+            throw new DirectoryNotFoundException($"“{folder}”处没有文件夹。");
 
         List<ComposeArchiveDto> archives = Directory.GetFiles(folder, "*.wz")
             .Select(file => new ComposeArchiveDto(Path.GetFileName(file), new FileInfo(file).Length))

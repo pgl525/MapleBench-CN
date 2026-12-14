@@ -46,6 +46,19 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# 20261203pan修改: shells that inject proxy variables often define both
+# HTTP_PROXY and http_proxy. PowerShell 5.1's Start-Process builds a
+# case-insensitive environment dictionary and throws "item has already been
+# added" when it sees both. Keep the uppercase one; child processes still
+# inherit the proxy, and dotnet publish runs before the smoke test anyway.
+foreach ($lower in @('http_proxy', 'https_proxy', 'no_proxy', 'all_proxy')) {
+    $upper = $lower.ToUpperInvariant()
+    if ((Test-Path "Env:$lower") -and (Test-Path "Env:$upper")) {
+        Remove-Item "Env:$lower" -ErrorAction SilentlyContinue
+    }
+}
+
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'version.ps1')
 
@@ -287,19 +300,22 @@ if (-not $stamp.Tagged) {
 }
 Write-Host ''
 
-# A running copy holds MapleBench.exe open, so the publish would fail on the
-# copy step. But that copy may be holding hours of unsaved WZ edits, and this
+# A running copy holds the exe open, so the publish would fail on the copy
+# step. But that copy may be holding hours of unsaved WZ edits, and this
 # script runs automatically from the post-commit hook -- killing it there would
 # mean committing your work destroys your work.
 #
-# Matched on the exact exe path, not a prefix: a MapleBench running from
-# dist\standalone\ is a different copy that this publish does not touch, and
-# stepping aside for it would silently stop the hook ever refreshing dist\.
-# Filtered by path, not just by name: only a copy running from the folder
-# we are about to overwrite blocks the publish. Another MapleBench elsewhere
-# on the machine is none of our business.
-$running = @(Get-Process MapleBench -ErrorAction SilentlyContinue |
-             Where-Object { $_.Path -and ([string]::Equals($_.Path, $exe, 'OrdinalIgnoreCase')) })
+# 20261214pan修改: released exe now carries a version suffix
+# (MapleBench_v1.6.exe). Windows process names follow the file name, so the
+# old Get-Process MapleBench name match would miss it. Match on the output
+# folder instead: only a process running from the folder we are about to
+# overwrite blocks the publish. A copy under dist\standalone\ is a different
+# one, and a MapleBench elsewhere on the machine is none of our business.
+$running = @(Get-Process -ErrorAction SilentlyContinue |
+             Where-Object {
+                 $_.Path -and
+                 [string]::Equals([System.IO.Path]::GetDirectoryName($_.Path), $Output, 'OrdinalIgnoreCase')
+             })
 
 if ($running.Count -gt 0) {
     if (-not $Force) {
@@ -321,9 +337,12 @@ if ($running.Count -gt 0) {
 # and is left alone; nothing here removes a working exe it is not replacing.
 if (Test-Path $Output) {
     $keep = @('publish.log', 'standalone')
+    # 20261203pan修改: bind the path explicitly. Piping FileInfo objects
+    # straight into Remove-Item can fail parameter binding under PowerShell
+    # 5.1 ($ErrorActionPreference=Stop then turns it into a hard failure).
     Get-ChildItem -LiteralPath $Output -Force |
         Where-Object { $keep -notcontains $_.Name } |
-        Remove-Item -Recurse -Force
+        ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 }
 else {
     New-Item -ItemType Directory -Path $Output -Force | Out-Null
@@ -429,6 +448,19 @@ else {
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
 if (-not (Test-Path $exe)) { throw "Publish finished but $exe is missing." }
 
+# 20261214pan修改: stamp the version into the exe name so builds no longer
+# overwrite each other. v1.6 tag -> MapleBench_v1.6.exe; a dev build ->
+# MapleBench_v1.6-dev.7-abc1234.exe (plus signs become dashes for safe file
+# names). The output folder is cleared at the start of every publish, so only
+# this one versioned exe is left at the end.
+$versionTag = ($stamp.Semantic -replace '[^0-9A-Za-z._-]', '-')
+$versionedExe = Join-Path $Output "MapleBench_v$versionTag.exe"
+if (-not [string]::Equals($exe, $versionedExe, 'OrdinalIgnoreCase')) {
+    if (Test-Path -LiteralPath $versionedExe) { Remove-Item -LiteralPath $versionedExe -Force }
+    Move-Item -LiteralPath $exe -Destination $versionedExe -Force
+    $exe = $versionedExe
+}
+
 # Trust the artefact, not the build log: read the version back out of the exe
 # that was actually produced. If the stamp did not take, the updater would
 # later compare against the wrong number and either loop or never update.
@@ -438,7 +470,7 @@ if (-not $stamped) { throw "$exe carries no file version. The version stamp did 
 if ($SingleFile) {
     $sizeBytes = (Get-Item $exe).Length
 
-    # Only MapleBench.exe is released, so a wwwroot beside it means the UI is
+    # Only the exe is released, so a wwwroot beside it means the UI is
     # not in the exe -- and the release would be a window showing 404.
     if (Test-Path (Join-Path $Output 'wwwroot')) {
         throw @"

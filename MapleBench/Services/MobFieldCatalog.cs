@@ -55,88 +55,88 @@ public static class MobFieldCatalog
     /// <summary>Section order on the card. Anything uncatalogued lands in "Other".</summary>
     public static readonly string[] GroupOrder =
     {
-        "Identity", "Vitals", "Combat", "Defense", "Movement",
-        "Recovery", "Flags", "Rewards", "Behaviour", "Display", "Other",
+        "身份", "生命", "战斗", "防御", "移动",
+        "恢复", "标志", "奖励", "行为", "显示", "其他",
     };
 
     private static readonly MobFieldSpec[] All =
     {
         // --- Identity -------------------------------------------------------
-        new("level",              "Level",                  "Identity"),
-        new("mobType",            "Mob type",               "Identity", MobFieldKind.Text),
-        new("category",           "Category",               "Identity"),
-        new("link",               "Links to",               "Identity", MobFieldKind.Text,
-            Hint: "This mob's real data lives in the linked image. Edits here will not take effect."),
-        new("summonType",         "Summon type",            "Identity"),
+        new("level",              "等级",                   "身份"),
+        new("mobType",            "怪物类型",               "身份", MobFieldKind.Text),
+        new("category",           "类别",                   "身份"),
+        new("link",               "链接至",                 "身份", MobFieldKind.Text,
+            Hint: "此怪物的真实数据在链接的图像里，在这里改不会生效。"),
+        new("summonType",         "召唤类型",               "身份"),
 
         // --- Vitals ---------------------------------------------------------
-        new("maxHP",              "Max HP",                 "Vitals"),
-        new("maxMP",              "Max MP",                 "Vitals"),
-        new("hp",                 "HP",                     "Vitals"),
-        new("mp",                 "MP",                     "Vitals"),
-        new("exp",                "Experience",             "Vitals"),
+        new("maxHP",              "最大 HP",                "生命"),
+        new("maxMP",              "最大 MP",                "生命"),
+        new("hp",                 "HP",                     "生命"),
+        new("mp",                 "MP",                     "生命"),
+        new("exp",                "经验",                   "生命"),
 
         // --- Combat ---------------------------------------------------------
-        new("PADamage",           "Physical attack",        "Combat"),
-        new("MADamage",           "Magic attack",           "Combat"),
-        new("acc",                "Accuracy",               "Combat"),
-        new("eva",                "Evasion",                "Combat"),
-        new("pushed",             "Knockback resistance",   "Combat", Hint: "Damage needed to interrupt the mob."),
-        new("fixedDamage",        "Fixed damage",           "Combat",
-            Hint: "Every hit deals exactly this. -1 disables it — it is a number, not a flag."),
+        new("PADamage",           "物理攻击",               "战斗"),
+        new("MADamage",           "魔法攻击",               "战斗"),
+        new("acc",                "命中",                   "战斗"),
+        new("eva",                "回避",                   "战斗"),
+        new("pushed",             "击退抗性",               "战斗", Hint: "打断怪物所需的伤害。"),
+        new("fixedDamage",        "固定伤害",               "战斗",
+            Hint: "每次攻击固定造成此值。-1 表示关闭——这是数字，不是标志。"),
 
         // --- Defense --------------------------------------------------------
-        new("PDDamage",           "Physical defense",       "Defense"),
-        new("MDDamage",           "Magic defense",          "Defense"),
-        new("PDRate",             "Physical defense %",     "Defense", MobFieldKind.Int, "%"),
-        new("MDRate",             "Magic defense %",        "Defense", MobFieldKind.Int, "%"),
-        new("elemAttr",           "Elemental table",        "Defense", MobFieldKind.Elem,
-            Hint: "Packed pairs, e.g. F2I1 — fire weak, ice immune."),
+        new("PDDamage",           "物理防御",               "防御"),
+        new("MDDamage",           "魔法防御",               "防御"),
+        new("PDRate",             "物理防御 %",             "防御", MobFieldKind.Int, "%"),
+        new("MDRate",             "魔法防御 %",             "防御", MobFieldKind.Int, "%"),
+        new("elemAttr",           "元素表",                 "防御", MobFieldKind.Elem,
+            Hint: "成对的压缩值，如 F2I1——火弱、冰免疫。"),
 
         // --- Movement -------------------------------------------------------
-        new("speed",              "Speed",                  "Movement"),
-        new("flySpeed",           "Fly speed",              "Movement"),
-        new("chaseSpeed",         "Chase speed",            "Movement"),
+        new("speed",              "速度",                   "移动"),
+        new("flySpeed",           "飞行速度",               "移动"),
+        new("chaseSpeed",         "追击速度",               "移动"),
 
         // --- Recovery -------------------------------------------------------
-        new("hpRecovery",         "HP recovery",            "Recovery"),
-        new("mpRecovery",         "MP recovery",            "Recovery"),
+        new("hpRecovery",         "HP 恢复",                "恢复"),
+        new("mpRecovery",         "MP 恢复",                "恢复"),
 
         // --- Flags ----------------------------------------------------------
-        new("boss",               "Boss",                   "Flags", MobFieldKind.Flag),
-        new("undead",             "Undead",                 "Flags", MobFieldKind.Flag),
-        new("firstAttack",        "Attacks on sight",       "Flags", MobFieldKind.Flag),
-        new("bodyAttack",         "Body attack",            "Flags", MobFieldKind.Flag),
-        new("invincible",         "Invincible",             "Flags", MobFieldKind.Flag),
-        new("notAttack",          "Cannot be attacked",     "Flags", MobFieldKind.Flag),
-        new("changeableAttr",     "Changeable element",     "Flags", MobFieldKind.Flag),
-        new("escort",             "Escort",                 "Flags", MobFieldKind.Flag),
-        new("partyBonusMob",      "Party bonus mob",        "Flags", MobFieldKind.Flag),
-        new("noFlip",             "Never flips",            "Flags", MobFieldKind.Flag),
-        new("onlyNormalAttack",   "Normal attacks only",    "Flags", MobFieldKind.Flag),
+        new("boss",               "BOSS",                   "标志", MobFieldKind.Flag),
+        new("undead",             "不死",                   "标志", MobFieldKind.Flag),
+        new("firstAttack",        "主动攻击",               "标志", MobFieldKind.Flag),
+        new("bodyAttack",         "身体攻击",               "标志", MobFieldKind.Flag),
+        new("invincible",         "无敌",                   "标志", MobFieldKind.Flag),
+        new("notAttack",          "不可被攻击",             "标志", MobFieldKind.Flag),
+        new("changeableAttr",     "可变更属性",             "标志", MobFieldKind.Flag),
+        new("escort",             "护送",                   "标志", MobFieldKind.Flag),
+        new("partyBonusMob",      "组队奖励怪",             "标志", MobFieldKind.Flag),
+        new("noFlip",             "从不翻转",               "标志", MobFieldKind.Flag),
+        new("onlyNormalAttack",   "仅普通攻击",             "标志", MobFieldKind.Flag),
 
         // --- Rewards --------------------------------------------------------
-        new("publicReward",       "Public reward",          "Rewards", MobFieldKind.Flag),
-        new("explosiveReward",    "Explosive reward",       "Rewards", MobFieldKind.Flag),
-        new("dropItemPeriod",     "Drop period",            "Rewards"),
-        new("rareItemDropLevel",  "Rare drop level",        "Rewards"),
-        new("getCP",              "Carnival points",        "Rewards"),
-        new("charismaEXP",        "Charisma EXP",           "Rewards"),
+        new("publicReward",       "公共奖励",               "奖励", MobFieldKind.Flag),
+        new("explosiveReward",    "爆炸奖励",               "奖励", MobFieldKind.Flag),
+        new("dropItemPeriod",     "掉落周期",               "奖励"),
+        new("rareItemDropLevel",  "稀有掉落等级",           "奖励"),
+        new("getCP",              "嘉年华点数",             "奖励"),
+        new("charismaEXP",        "领袖气质经验",           "奖励"),
 
         // --- Behaviour ------------------------------------------------------
-        new("removeAfter",        "Despawn after",          "Behaviour", MobFieldKind.Int, "ms"),
-        new("chargeCount",        "Charge count",           "Behaviour"),
-        new("mobZone",            "Mob zone",               "Behaviour"),
-        new("buff",               "Buff on hit",            "Behaviour",
-            Hint: "-1 when unset."),
-        new("ignoreFieldOut",     "Ignores field-out",      "Behaviour", MobFieldKind.Flag),
+        new("removeAfter",        "消失时间",               "行为", MobFieldKind.Int, "ms"),
+        new("chargeCount",        "冲锋次数",               "行为"),
+        new("mobZone",            "怪物区域",               "行为"),
+        new("buff",               "受击增益",               "行为",
+            Hint: "未设置时为 -1。"),
+        new("ignoreFieldOut",     "忽略出界",               "行为", MobFieldKind.Flag),
 
         // --- Display --------------------------------------------------------
-        new("hpTagColor",         "HP bar colour",          "Display"),
-        new("hpTagBgcolor",       "HP bar background",      "Display"),
-        new("hideHP",             "Hide HP bar",            "Display", MobFieldKind.Flag),
-        new("hideName",           "Hide name",              "Display", MobFieldKind.Flag),
-        new("speakWidth",         "Speech width",           "Display", MobFieldKind.Int, "px"),
+        new("hpTagColor",         "血条颜色",               "显示"),
+        new("hpTagBgcolor",       "血条背景色",             "显示"),
+        new("hideHP",             "隐藏血条",               "显示", MobFieldKind.Flag),
+        new("hideName",           "隐藏名称",               "显示", MobFieldKind.Flag),
+        new("speakWidth",         "对话框宽度",             "显示", MobFieldKind.Int, "px"),
     };
 
     private static readonly Dictionary<string, MobFieldSpec> ByKey =
@@ -153,7 +153,7 @@ public static class MobFieldCatalog
     /// editing an unusual client most needs to see.
     /// </summary>
     public static MobFieldSpec Unknown(string key) =>
-        new(key, key, "Other", MobFieldKind.Text);
+        new(key, key, "其他", MobFieldKind.Text);
 
     /// <summary>The catalog's index for a group, for stable ordering.</summary>
     public static int GroupRank(string group)

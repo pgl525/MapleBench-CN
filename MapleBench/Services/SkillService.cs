@@ -220,7 +220,7 @@ public sealed class SkillService
                         {
                             Path = file.Id,
                             Name = materialized.Name,
-                            Reason = "This image has no 'skill' node, so it is not a skill book.",
+                            Reason = "此图像没有“skill”节点，因此不是技能书。",
                         });
                         continue;
                     }
@@ -267,7 +267,7 @@ public sealed class SkillService
                         {
                             Path = path,
                             Name = materialized.Name,
-                            Reason = "This image has no 'skill' node, so it is not a skill book.",
+                            Reason = "此图像没有“skill”节点，因此不是技能书。",
                         });
                         continue;
                     }
@@ -970,12 +970,10 @@ public sealed class SkillService
             return null;
 
         return dto.HasLevel
-            ? "This skill has a 'common' block, so the client computes every level from the formulas and " +
-              "ignores the level/ nodes below — even though they exist. Edit the formulas, or bake them " +
-              "into explicit levels to make the level/ values the ones that count."
-            : "This skill's per-level values are formulas in its 'common' block. Adding a level/1/damage " +
-              "node here would change nothing in game: the client reads the formula instead. Use 'Bake " +
-              "into explicit levels' to convert first.";
+            ? "此技能有“common”块，客户端会用公式计算每一级，" +
+              "并忽略下面的 level/ 节点——即使它们存在。请编辑公式，或使用“烘焙为显式等级”让 level/ 下的数值生效。"
+            : "此技能的每级数值都是“common”块里的公式。在这里添加 level/1/damage " +
+              "节点不会改变游戏效果：客户端读取的是公式。请先使用“烘焙为显式等级”进行转换。";
     }
 
     private static void BuildColumns(
@@ -1055,8 +1053,7 @@ public sealed class SkillService
                             // printed the expression text where a number belongs.
                             column.Source = "error";
                             column.FormulaError =
-                                $"'{expression}' is defined in terms of itself, so it has no value. " +
-                                "The client cannot compute it either.";
+                                $"“{expression}”引用了它自身，因此没有值，客户端也无法计算。";
                         }
                         else
                         {
@@ -1332,15 +1329,15 @@ public sealed class SkillService
 
             using IDisposable batch = _undo.Batch(
                 request.Cells.Count == 1
-                    ? $"Edit {request.Cells[0].Key} at level {request.Cells[0].Level}"
-                    : $"Edit {request.Cells.Count} skill values");
+                    ? $"编辑等级 {request.Cells[0].Level} 的 {request.Cells[0].Key}"
+                    : $"编辑 {request.Cells.Count} 个技能数值");
 
             foreach (SkillCellWrite cell in request.Cells)
             {
                 if (cell.Level <= 0)
-                    throw new InvalidOperationException($"'{cell.Level}' is not a level number.");
+                    throw new InvalidOperationException($"“{cell.Level}”不是有效的等级数字。");
                 if (string.IsNullOrWhiteSpace(cell.Key))
-                    throw new InvalidOperationException("A field name is required.");
+                    throw new InvalidOperationException("必须填写字段名。");
 
                 string levelPath = EnsureLevel(request.Path, cell.Level);
                 WzImageProperty levelNode = ResolveProperty(levelPath);
@@ -1351,8 +1348,8 @@ public sealed class SkillService
                     if (existing.WzValue is null && existing.WzProperties?.Count > 0)
                     {
                         throw new InvalidOperationException(
-                            $"'{cell.Key}' holds a group of values, not one value. " +
-                            "Open it in the Explorer to edit what is inside it.");
+                            $"“{cell.Key}”是一组值，不是单个值。" +
+                            "请在资源管理器中打开它，编辑其中的内容。");
                     }
                     _edit.SetValue(WzPath.Child(levelPath, existing.Name ?? cell.Key), cell.Value);
                     continue;
@@ -1464,11 +1461,11 @@ public sealed class SkillService
             {
                 case "add":
                 {
-                    Require(request.Level, "level");
-                    using IDisposable batch = _undo.Batch($"Add level {request.Level}");
+                    Require(request.Level, "等级");
+                    using IDisposable batch = _undo.Batch($"添加等级 {request.Level}");
                     EnsureLevelContainer(request.Path);
                     if (_session.TryResolve(LevelPath(levelsPath, request.Level)) != null)
-                        throw new InvalidOperationException($"Level {request.Level} already exists.");
+                        throw new InvalidOperationException($"等级 {request.Level} 已存在。");
 
                     _edit.Add(new AddNodeRequest
                     {
@@ -1481,13 +1478,13 @@ public sealed class SkillService
 
                 case "clone":
                 {
-                    Require(request.From, "source level");
-                    Require(request.Level, "new level");
+                    Require(request.From, "源等级");
+                    Require(request.Level, "新等级");
                     string source = LevelPath(levelsPath, request.From);
                     if (_session.TryResolve(source) == null)
-                        throw new InvalidOperationException($"Level {request.From} does not exist, so it cannot be copied.");
+                        throw new InvalidOperationException($"等级 {request.From} 不存在，无法复制。");
                     if (_session.TryResolve(LevelPath(levelsPath, request.Level)) != null)
-                        throw new InvalidOperationException($"Level {request.Level} already exists.");
+                        throw new InvalidOperationException($"等级 {request.Level} 已存在。");
 
                     // Duplicate then rename, both through WzEditService, inside one
                     // batch: Duplicate names the copy "N copy" because that is what
@@ -1495,44 +1492,44 @@ public sealed class SkillService
                     // "1 copy" is not a level. One undo entry covers both halves,
                     // so a Ctrl+Z cannot leave the copy behind under its interim
                     // name.
-                    using IDisposable batch = _undo.Batch($"Copy level {request.From} to {request.Level}");
+                    using IDisposable batch = _undo.Batch($"复制等级 {request.From} 到 {request.Level}");
                     List<NodeDto> created = _edit.Duplicate(new[] { source });
                     if (created.Count == 0)
-                        throw new InvalidOperationException($"Level {request.From} could not be copied.");
+                        throw new InvalidOperationException($"等级 {request.From} 复制失败。");
                     _edit.Rename(created[0].Path, request.Level.ToString(CultureInfo.InvariantCulture));
                     break;
                 }
 
                 case "remove":
                 {
-                    Require(request.Level, "level");
+                    Require(request.Level, "等级");
                     string target = LevelPath(levelsPath, request.Level);
                     if (_session.TryResolve(target) == null)
-                        throw new InvalidOperationException($"Level {request.Level} does not exist.");
+                        throw new InvalidOperationException($"等级 {request.Level} 不存在。");
 
-                    using IDisposable batch = _undo.Batch($"Remove level {request.Level}");
+                    using IDisposable batch = _undo.Batch($"删除等级 {request.Level}");
                     _edit.Delete(new[] { target });
                     break;
                 }
 
                 case "rename":
                 {
-                    Require(request.Level, "level");
-                    Require(request.To, "new level");
+                    Require(request.Level, "等级");
+                    Require(request.To, "新等级");
                     string target = LevelPath(levelsPath, request.Level);
                     if (_session.TryResolve(target) == null)
-                        throw new InvalidOperationException($"Level {request.Level} does not exist.");
+                        throw new InvalidOperationException($"等级 {request.Level} 不存在。");
                     if (_session.TryResolve(LevelPath(levelsPath, request.To)) != null)
-                        throw new InvalidOperationException($"Level {request.To} already exists.");
+                        throw new InvalidOperationException($"等级 {request.To} 已存在。");
 
-                    using IDisposable batch = _undo.Batch($"Renumber level {request.Level} to {request.To}");
+                    using IDisposable batch = _undo.Batch($"将等级 {request.Level} 重编号为 {request.To}");
                     _edit.Rename(target, request.To.ToString(CultureInfo.InvariantCulture));
                     break;
                 }
 
                 default:
                     throw new InvalidOperationException(
-                        $"Unknown operation '{request.Op}'. Use add, clone, remove or rename.");
+                        $"未知操作“{request.Op}”。请使用添加、复制、删除或重命名。");
             }
         }
 
@@ -1542,7 +1539,7 @@ public sealed class SkillService
     private static void Require(int level, string what)
     {
         if (level <= 0)
-            throw new InvalidOperationException($"A {what} of {level} is not valid; levels start at 1.");
+            throw new InvalidOperationException($"{what} {level} 无效；等级从 1 开始。");
     }
 
     private static string LevelPath(string levelsPath, int level) =>
@@ -1572,15 +1569,15 @@ public sealed class SkillService
             WzImageProperty skill = ResolveSkill(request.Path);
             WzImageProperty? common = Child(skill.WzProperties, "common");
             if (common?.WzProperties == null || common.WzProperties.Count == 0)
-                throw new InvalidOperationException("This skill has no 'common' block, so there is nothing to bake.");
+                throw new InvalidOperationException("此技能没有“common”块，没有可烘焙的内容。");
 
             WzImageProperty? levels = Child(skill.WzProperties, "level");
             int maxLevel = request.Levels ?? ReadMaxLevel(common, levels) ?? 1;
             if (maxLevel <= 0)
-                throw new InvalidOperationException("This skill declares no levels, so there is nothing to write.");
+                throw new InvalidOperationException("此技能未声明任何等级，没有可写入的内容。");
             if (maxLevel > MaxLevelRows)
             {
-                result.Notes.Add($"maxLevel is {maxLevel}; only the first {MaxLevelRows} levels will be written.");
+                result.Notes.Add($"maxLevel 为 {maxLevel}；只会写入前 {MaxLevelRows} 级。");
                 maxLevel = MaxLevelRows;
             }
 
@@ -1622,19 +1619,19 @@ public sealed class SkillService
                     if (entry.WzValue is null && entry.WzProperties?.Count > 0)
                     {
                         row.Skipped = true;
-                        row.Reason = $"'{key}' is a group of values, not one value. Copy it in the Explorer.";
+                        row.Reason = $"“{key}”是一组值，不是单个值。请在资源管理器中复制。";
                         continue;
                     }
                     if (existing != null && !request.Overwrite)
                     {
                         row.Skipped = true;
-                        row.Reason = "This level already holds a value here. Turn on Overwrite to replace it.";
+                        row.Reason = "该等级此处已有值。请开启“覆盖”来替换。";
                         continue;
                     }
                     if (existing != null && existing.WzValue is null && existing.WzProperties?.Count > 0)
                     {
                         row.Skipped = true;
-                        row.Reason = "This level holds a group of values here; it will not be replaced by one.";
+                        row.Reason = "该等级此处是一组值，不会被单个值替换。";
                         continue;
                     }
 
@@ -1691,7 +1688,7 @@ public sealed class SkillService
             }
 
             using (IDisposable batch = _undo.Batch(
-                       $"Bake {skill.Name} into {levelsTouched.Count} explicit levels"))
+                       $"将 {skill.Name} 烘焙为 {levelsTouched.Count} 个显式等级"))
             {
                 foreach ((int level, string key, string type, string value, SkillExpandChangeDto row) in writes)
                 {
@@ -1732,8 +1729,8 @@ public sealed class SkillService
                     catch (Exception ex)
                     {
                         result.Notes.Add(
-                            "The level values were written, but the 'common' block could not be removed: " +
-                            ex.Message + " The client will keep using the formulas until it is gone.");
+                            "等级数值已写入，但“common”块未能删除：" +
+                            ex.Message + " 在删除之前，客户端仍会继续使用公式。");
                     }
                 }
             }
@@ -1780,17 +1777,15 @@ public sealed class SkillService
         if (request.DryRun)
         {
             result.Notes.Add(request.RemoveCommon
-                ? "The 'common' block will be removed afterwards. Without that the client keeps reading the " +
-                  "formulas and these level values would have no effect."
-                : "The 'common' block is being kept, so the client will still compute every level from the " +
-                  "formulas and ignore what was written below. Remove it when you are ready for the change to " +
-                  "take effect.");
+                ? "之后会删除“common”块。若不删除，客户端仍读取公式，写入的等级数值将不会生效。"
+                : "将保留“common”块，因此客户端仍会用公式计算每一级，并忽略下面写入的内容。" +
+                  "准备好让改动生效时，请删除该块。");
         }
         else if (result.RemovedCommon)
         {
             result.Notes.Add(
-                "The 'common' block is gone; the client now reads the level values. maxLevel went with it, " +
-                "which is how every level-based skill in a stock client is stored.");
+                "“common”块已删除，客户端现在读取等级数值。maxLevel 也随之删除，" +
+                "这正是原版客户端中基于等级的技能所采用的存储方式。");
         }
         else if (request.RemoveCommon)
         {
@@ -1799,24 +1794,21 @@ public sealed class SkillService
             // delete was never reached -- which nothing said at all.
             result.Notes.Add(
                 result.Applied > 0
-                    ? "The 'common' block is still there, so the client keeps computing every level from the " +
-                      "formulas and ignores the values just written. Nothing you can see in game has changed yet."
-                    : "Nothing was written, so the 'common' block was left alone. The skill is exactly as it " +
-                      "was.");
+                    ? "“common”块仍然存在，客户端会继续用公式计算每一级，并忽略刚写入的数值。" +
+                      "游戏里暂时看不到任何变化。"
+                    : "没有写入任何内容，因此“common”块保持不变，技能与原来完全一致。");
         }
         else
         {
             result.Notes.Add(
-                "The 'common' block is being kept, so the client will still compute every level from the " +
-                "formulas and ignore what was written below. Remove it when you are ready for the change to " +
-                "take effect.");
+                "将保留“common”块，因此客户端仍会用公式计算每一级，并忽略下面写入的内容。" +
+                "准备好让改动生效时，请删除该块。");
         }
 
         if (Child(skill.WzProperties, "PVPcommon") != null)
         {
             result.Notes.Add(
-                "This skill also has a 'PVPcommon' block, which is left alone — it only applies in PvP maps " +
-                "and has its own formulas.");
+                "此技能还有一个“PVPcommon”块，未作改动——它只在 PvP 地图生效，并有自己的公式。");
         }
     }
 
@@ -1856,7 +1848,7 @@ public sealed class SkillService
     public SkillBulkResultDto Bulk(SkillBulkRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Field))
-            throw new InvalidOperationException("No field was chosen.");
+            throw new InvalidOperationException("未选择字段。");
 
         SkillBulkResultDto result = new();
 
@@ -1907,8 +1899,8 @@ public sealed class SkillService
                 {
                     change.Skipped = true;
                     change.Reason = request.Level <= 0
-                        ? "This skill has no 'common' block; pick a level instead."
-                        : $"This skill has no level {request.Level}.";
+                        ? "此技能没有“common”块；请改选等级。"
+                        : $"此技能没有等级 {request.Level}。";
                     continue;
                 }
 
@@ -1919,14 +1911,14 @@ public sealed class SkillService
                     // exists; silently adding a field to a thousand skills because a
                     // dropdown offered it is not a thing to do by accident.
                     change.Skipped = true;
-                    change.Reason = "This skill has no such field.";
+                    change.Reason = "此技能没有该字段。";
                     continue;
                 }
 
                 if (property.WzValue is null && property.WzProperties?.Count > 0)
                 {
                     change.Skipped = true;
-                    change.Reason = $"'{request.Field}' holds a group of values, not one value.";
+                    change.Reason = $"“{request.Field}”是一组值，不是单个值。";
                     continue;
                 }
 
@@ -1936,7 +1928,7 @@ public sealed class SkillService
                 if (property.PropertyType == WzPropertyType.Vector)
                 {
                     change.Skipped = true;
-                    change.Reason = "This is a point (x, y), not a single number.";
+                    change.Reason = "这是一个坐标点 (x, y)，不是单个数字。";
                     continue;
                 }
                 if (SkillFormulaEvaluator.ReferencesLevel(before))
@@ -1946,8 +1938,8 @@ public sealed class SkillService
                     // something else at every level but one.
                     change.Skipped = true;
                     change.Reason =
-                        $"'{before}' is a formula over the skill level, not a number. " +
-                        "Bake it into explicit levels first, or edit the formula itself.";
+                        $"“{before}”是随技能等级变化的公式，不是数字。" +
+                        "请先烘焙为显式等级，或直接编辑该公式。";
                     continue;
                 }
                 if (!double.TryParse(before, NumberStyles.Any, CultureInfo.InvariantCulture, out double current))
@@ -1958,9 +1950,8 @@ public sealed class SkillService
                     // user meant to bulk-edit. Telling them apart is the difference
                     // between a report they can act on and a wall of the same line.
                     change.Reason = SkillFormulaEvaluator.LooksLikeFormula(before)
-                        ? $"'{before}' is a formula, not a number. Bake it into explicit levels " +
-                          "first, or edit the formula itself."
-                        : "The current value is not a number.";
+                        ? $"“{before}”是公式，不是数字。请先烘焙为显式等级，或直接编辑该公式。"
+                        : "当前值不是数字。";
                     continue;
                 }
 
@@ -1970,7 +1961,7 @@ public sealed class SkillService
                     "multiply" => current * request.Value,
                     "percent" => current * (1 + request.Value / 100),
                     "set" => request.Value,
-                    _ => throw new InvalidOperationException($"Unknown operation '{request.Op}'."),
+                    _ => throw new InvalidOperationException($"未知操作“{request.Op}”。"),
                 };
 
                 // Rounding is a choice, not a default. The reference this is
@@ -1996,9 +1987,9 @@ public sealed class SkillService
 
             if (!request.DryRun && writes.Count > 0)
             {
-                string where = request.Level <= 0 ? "common" : $"level {request.Level}";
+                string where = request.Level <= 0 ? "common" : $"等级 {request.Level}";
                 using IDisposable batch = _undo.Batch(
-                    $"{request.Op} {request.Field} ({where}) on {writes.Count} skills");
+                    $"在 {writes.Count} 个技能上执行 {request.Op} {request.Field}（{where}）");
 
                 // Per row; same reason as everywhere else in this file.
                 // See MobService.Bulk: the row rides along in the tuple instead
@@ -2060,14 +2051,14 @@ public sealed class SkillService
     {
         WzObject node = _session.Resolve(path);
         if (node is not WzImageProperty property)
-            throw new InvalidOperationException($"'{path}' is not a skill.");
+            throw new InvalidOperationException($"“{path}”不是技能节点。");
 
         string? parent = WzPath.Parent(path);
         string? parentName = parent == null ? null : WzPath.Split(parent).LastOrDefault();
         if (!string.Equals(parentName, "skill", StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                $"'{path}' is not a skill. A skill lives under <book>.img/skill/<id>.");
+                $"“{path}”不是技能节点。技能位于 <书>.img/skill/<编号> 下。");
         }
 
         WzImage? image = property.ParentImage;
@@ -2078,7 +2069,7 @@ public sealed class SkillService
 
     private WzImageProperty ResolveProperty(string path)
         => _session.Resolve(path) as WzImageProperty
-           ?? throw new InvalidOperationException($"'{path}' is not a property.");
+           ?? throw new InvalidOperationException($"“{path}”不是属性节点。");
 
     /// <summary>Creates the <c>level</c> container if the skill has none.</summary>
     private void EnsureLevelContainer(string skillPath)

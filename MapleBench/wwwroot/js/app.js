@@ -2325,8 +2325,8 @@ class App {
   }
 
   async showAbout() {
-    // 20261130pan修改: 默认版本与 Release tag 对齐（v1.5）；后端的 /api/about 会覆盖它。
-    let about = { version: '1.5', license: 'GPL-3.0' };
+    // 20261214pan修改: 默认版本与 Release tag 对齐（v1.6）；后端的 /api/about 会覆盖它。
+    let about = { version: '1.6', license: 'GPL-3.0' };
     try { about = { ...about, ...(await api.about()) }; } catch { /* static details remain useful */ }
 
     modal({

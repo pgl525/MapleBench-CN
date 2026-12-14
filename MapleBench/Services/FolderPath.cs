@@ -34,7 +34,7 @@ public static class FolderPath
     public static string Resolve(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            throw new ArgumentException("No folder was given.");
+            throw new ArgumentException("未指定文件夹。");
 
         // Refused rather than resolved, and this is the whole point of the guard.
         //
@@ -58,12 +58,10 @@ public static class FolderPath
         if (!Path.IsPathFullyQualified(path))
         {
             throw new ArgumentException(
-                $"'{path}' is not a complete folder path, so there is no way to tell which folder it "
-                + "means. Windows would read it relative to wherever this program happens to be "
-                + "running from — a private folder inside your temp directory — rather than relative "
-                + "to anything you typed. Give the whole path, starting with a drive and a slash "
-                + @"(C:\MapleStory\232) or a network share (\\server\share), or pick the folder in "
-                + "the browser.");
+                $"“{path}”不是完整的文件夹路径，无法确定它指向哪里。Windows 会把它相对于本程序当前"
+                + "运行的目录（临时文件夹里的私有目录）来解析，而不是按你输入的内容解析。请提供完整路径，"
+                + @"以盘符加反斜杠开头（如 C:\MapleStory\232），或网络共享路径（如 \\server\share），"
+                + "也可以直接在浏览器里选择文件夹。");
         }
 
         string full;
@@ -73,16 +71,15 @@ public static class FolderPath
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new ArgumentException($"'{path}' is not a usable folder path ({ex.Message})");
+            throw new ArgumentException($"“{path}”不是可用的文件夹路径（{ex.Message}）");
         }
 
         if (!Directory.Exists(full))
         {
             if (File.Exists(full))
-                throw new ArgumentException($"'{full}' is a file, not a folder.");
+                throw new ArgumentException($"“{full}”是文件，不是文件夹。");
             throw new DirectoryNotFoundException(
-                $"There is no folder at '{full}'. It may have been moved or renamed, " +
-                "or it may be on a drive that is not connected.");
+                $"“{full}”处没有文件夹。它可能已被移动或重命名，或者所在的磁盘驱动器未连接。");
         }
 
         // Enumeration is lazy, so pulling a single entry is what actually
@@ -96,12 +93,12 @@ public static class FolderPath
         catch (UnauthorizedAccessException)
         {
             throw new UnauthorizedAccessException(
-                $"Windows will not let MapleBench read '{full}'. " +
-                "Pick a folder you own, such as your MapleStory install.");
+                $"Windows 不允许 MapleBench 读取“{full}”。请选择一个你有权限的文件夹，" +
+                "例如你的冒险岛安装目录。");
         }
         catch (IOException ex)
         {
-            throw new InvalidOperationException($"'{full}' could not be read: {ex.Message}");
+            throw new InvalidOperationException($"无法读取“{full}”：{ex.Message}");
         }
 
         return full;

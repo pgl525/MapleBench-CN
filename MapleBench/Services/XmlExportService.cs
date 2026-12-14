@@ -1,6 +1,4 @@
 using System.IO.Compression;
-using System.Text;
-using System.Text.Json;
 using MapleLib.WzLib;
 using MapleLib.WzLib.Serializer;
 
@@ -25,8 +23,8 @@ public sealed class XmlExportService
     /// Map.wz is ~1.5 GB across tens of thousands of images, and every one of
     /// them has to be parsed, written to disk and compressed before the first
     /// byte of the response exists.  A cap keeps a mistaken click on the wrong
-    /// node from becoming a ten-minute unkillable request; the manifest says
-    /// so when it bites.
+    /// node from becoming a ten-minute unkillable request; the response headers
+    /// say so when it bites.
     /// </summary>
     public const int DefaultMaxImages = 2000;
     public const int MaxImagesCeiling = 20000;
@@ -109,17 +107,9 @@ public sealed class XmlExportService
             {
                 foreach ((string entryName, string filePath) in walk.Written)
                     zip.CreateEntryFromFile(filePath, entryName, CompressionLevel.Fastest);
-
-                ZipArchiveEntry manifestEntry = zip.CreateEntry("manifest.json", CompressionLevel.Optimal);
-                using Stream stream = manifestEntry.Open();
-                JsonSerializer.Serialize(stream, new
-                {
-                    source = Uri.UnescapeDataString(path),
-                    exported = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    count = walk.Written.Count,
-                    truncated = walk.Truncated,
-                    files = walk.Written.Select(w => w.EntryName),
-                }, new JsonSerializerOptions { WriteIndented = true });
+                // 20261203pan修改: 不再写入 manifest.json，ZIP 里只保留服务端 XML。
+                // 导出数量与截断状态仍由响应的 X-Export-Count / X-Export-Truncated
+                // 头返回，浏览器下载不显示也无妨。
             }
 
             return (buffer.ToArray(), Sanitise(rootName) + "-xml.zip", walk.Written.Count, walk.Truncated);

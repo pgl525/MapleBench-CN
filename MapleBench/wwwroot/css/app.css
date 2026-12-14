@@ -142,7 +142,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   background: var(--coral-fill);
   box-shadow: none;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+/* 20261214pan修改: 品牌名与副标题之间留一点行距，避免左上角两行字挤在一起。 */
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; gap: 3px; }
 .brand-name {
   font-size: var(--fs-16); font-weight: 700; letter-spacing: var(--ls-tight);
   /* Solid, not a gradient: the gradient measured 2.55:1 on white, making the

@@ -55,7 +55,7 @@ public static class SaveGuards
 
         string? directory = Path.GetDirectoryName(destination);
         if (string.IsNullOrEmpty(directory))
-            return new GuardResult { CanProceed = false, Blocker = "The destination has no folder." };
+            return new GuardResult { CanProceed = false, Blocker = "目标路径没有所在文件夹。" };
 
         if (!Directory.Exists(directory))
         {
@@ -65,7 +65,7 @@ public static class SaveGuards
                 return new GuardResult
                 {
                     CanProceed = false,
-                    Blocker = $"Cannot create the folder '{directory}': {ex.Message}",
+                    Blocker = $"无法创建文件夹“{directory}”：{ex.Message}",
                 };
             }
         }
@@ -90,7 +90,7 @@ public static class SaveGuards
             {
                 // The destination needs room for the whole archive twice: the temp
                 // we write and the original still sitting there until the swap.
-                (Path.GetFullPath(destination), archiveBytes.Value * 2, "the destination"),
+                (Path.GetFullPath(destination), archiveBytes.Value * 2, "目标文件夹"),
             };
 
             // How much of the archive actually passes through MapleLib's .TEMP,
@@ -114,7 +114,7 @@ public static class SaveGuards
             //     mid-write, after GenerateDataFile had already unparsed the tree.
             //     That case is knowable up front, so it blocks.
             long scratchBytes = everyImageRewritten ? archiveBytes.Value : archiveBytes.Value / 4;
-            wanted.Add((Path.GetFullPath(Environment.CurrentDirectory), scratchBytes, "the scratch folder"));
+            wanted.Add((Path.GetFullPath(Environment.CurrentDirectory), scratchBytes, "临时文件夹"));
 
             foreach ((string root, long needed, string roles) in GroupByVolume(wanted))
             {
@@ -125,9 +125,9 @@ public static class SaveGuards
                 // Only the guess blocks nothing. When the whole archive is going
                 // through the scratch folder the number is not a guess, and the
                 // destination requirement never was one.
-                bool advisoryOnly = !everyImageRewritten && roles == "the scratch folder";
+                bool advisoryOnly = !everyImageRewritten && roles == "临时文件夹";
                 if (advisoryOnly)
-                    warnings.Add(shortfall + " Saving many changed images at once may fail.");
+                    warnings.Add(shortfall + " 一次保存大量修改的图片可能会失败。");
                 else
                     return new GuardResult { CanProceed = false, Blocker = shortfall };
             }
@@ -137,8 +137,8 @@ public static class SaveGuards
         if (client != null)
         {
             warnings.Add(
-                $"'{client}' is running. It may hold WZ files open, and files it has loaded will not " +
-                "pick up your changes until it restarts.");
+                $"“{client}”正在运行。它可能占用着 WZ 文件，且已加载的文件不会读取到本次改动，" +
+                "需重启它才会生效。");
         }
 
         return new GuardResult { CanProceed = true, Warnings = warnings };
@@ -196,8 +196,8 @@ public static class SaveGuards
                     // it is a different copy, and saying "MapleBench" without the pid
                     // would read as "close the window you are using".
                     string entry = pid == Environment.ProcessId
-                        ? $"{name} (this window)"
-                        : $"{name} (pid {pid})";
+                        ? $"{name}（当前窗口）"
+                        : $"{name}（进程 {pid}）";
                     if (!names.Contains(entry))
                         names.Add(entry);
                 }
@@ -206,7 +206,7 @@ public static class SaveGuards
                 {
                     0 => string.Empty,
                     1 => names[0],
-                    _ => string.Join(" and ", names),
+                    _ => string.Join("、", names),
                 };
             }
             finally
@@ -292,9 +292,8 @@ public static class SaveGuards
             if (drive.IsReady && drive.AvailableFreeSpace < needed)
             {
                 return
-                    $"Not enough free space on {drive.Name} — that is {role}. " +
-                    $"Saving needs about {needed / 1024 / 1024} MB there and " +
-                    $"{drive.AvailableFreeSpace / 1024 / 1024} MB is available.";
+                    $"{drive.Name}（{role}）可用空间不足。保存约需 {needed / 1024 / 1024} MB，" +
+                    $"当前仅剩 {drive.AvailableFreeSpace / 1024 / 1024} MB。";
             }
         }
         catch { /* space check is advisory only */ }
@@ -415,15 +414,14 @@ public static class SaveGuards
             .ToList();
 
         string advice = closeable.Count > 0
-            ? "\n\nClose one of these first — biggest first:\n" +
+            ? "\n\n请先关闭以下其中一个（从最大的开始）：\n" +
               string.Join("\n", closeable.Select(a =>
-                  $"  - {a.Name} ({a.Images:N0} images, {a.Bytes / 1024 / 1024:N0} MB)"))
-            : "\n\nClose other programs, or restart MapleBench and open only the archives you need.";
+                  $"  - {a.Name}（{a.Images:N0} 张图，{a.Bytes / 1024 / 1024:N0} MB）"))
+            : "\n\n请关闭其它程序，或重启 MapleBench 后只打开需要的压缩包。";
 
         return
-            $"Saving '{archiveName}' needs about {needed / 1024 / 1024:N0} MB of memory and Windows has " +
-            $"{available / 1024 / 1024:N0} MB left to give, so nothing was written and the file on disk is " +
-            "untouched." + advice;
+            $"保存“{archiveName}”约需 {needed / 1024 / 1024:N0} MB 内存，Windows 目前仅剩 " +
+            $"{available / 1024 / 1024:N0} MB 可分配，因此未写入任何内容，磁盘上的文件未被改动。" + advice;
     }
 
     /// <summary>
@@ -507,27 +505,26 @@ public static class SaveGuards
         // path open right now.
         string holders = DescribeHolders(destination);
         string advice = holders.Length > 0
-            ? $"\nIt is held by {holders}."
-            : "\nClose any program using it and try again.";
+            ? $"\n占用它的程序：{holders}。"
+            : "\n请关闭正在使用它的程序后重试。";
 
         // A second editor is a different problem from the game being open, and
         // the difference decides what the user should do about it.
         if (holders.Contains("MapleBench", StringComparison.OrdinalIgnoreCase))
         {
             advice +=
-                "\n\nThat is another copy of MapleBench, not the game. Close it and try again — " +
-                "this one released its own handle before checking, so the archive is not being " +
-                "held by the window you are looking at.";
+                "\n\n那是另一个 MapleBench 副本，不是游戏。请关闭它后重试——" +
+                "当前窗口在检查前已释放自己的占用，所以压缩包并非被你正在看的这个窗口锁住。";
         }
         else if (FindRunningClient() is string client)
         {
-            advice += $"\nClose {client} and try again.";
+            advice += $"\n请关闭 {client} 后重试。";
         }
 
         return
-            $"'{Path.GetFileName(destination)}' is open in another program, so it was left untouched." +
+            $"“{Path.GetFileName(destination)}”正被其它程序占用，因此未作改动。" +
             advice +
-            $"\n\nDetail: {error}";
+            $"\n\n详细信息：{error}";
     }
 
     /// <summary>

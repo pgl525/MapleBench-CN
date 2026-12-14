@@ -1801,14 +1801,14 @@ public sealed class ClientImportService
         try { full = Path.GetFullPath(path); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new ArgumentException($"'{path}' is not a usable folder path ({ex.Message})");
+            throw new ArgumentException($"“{path}”不是可用的文件夹路径（{ex.Message}）");
         }
 
         if (!Directory.Exists(full))
         {
             if (File.Exists(full))
-                throw new ArgumentException($"'{full}' is a file, not a folder.");
-            throw new DirectoryNotFoundException($"There is no folder at '{full}'.");
+                throw new ArgumentException($"“{full}”是文件，不是文件夹。");
+            throw new DirectoryNotFoundException($"“{full}”处没有文件夹。");
         }
         return full;
     }

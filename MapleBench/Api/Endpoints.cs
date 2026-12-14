@@ -18,7 +18,7 @@ public static class Endpoints
 
         api.MapGet("/about", () => Results.Ok(new
         {
-            // 20261130pan修改: 发布版本号用 v1.5 两段显示（原 ToString(3) 会显示 1.5.0）。
+            // 20261214pan修改: 发布版本号用 v1.6 两段显示（原 ToString(3) 会显示 1.6.0）。
             version = typeof(MapleBench.Program).Assembly.GetName().Version?.ToString(2) ?? "1.0",
             license = "GPL-3.0",
         }));
@@ -908,9 +908,8 @@ public static class Endpoints
             (byte[] data, string name, int images, bool truncated) = xml.ExportTree(
                 path, Math.Clamp(limit ?? XmlExportService.DefaultMaxImages, 1, XmlExportService.MaxImagesCeiling));
 
-            // The ZIP's manifest.json says this too, but a browser download can
-            // only see headers, and "you got 2,000 of 40,000 images" is not
-            // something to find out after unzipping.
+            // 20261203pan修改: ZIP 不再附带 manifest.json，导出数量与截断状态
+            // 只通过这两个响应头返回（浏览器下载看不到，但解包后就没有清单可查了）。
             response.Headers["X-Export-Count"] = images.ToString();
             response.Headers["X-Export-Truncated"] = truncated ? "true" : "false";
             return Results.File(data, "application/zip", name);
